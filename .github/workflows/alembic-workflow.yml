@@ -11,6 +11,9 @@ jobs:
   incremental_migration_test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      # So the image built below has the name compose looks for: <project>-portal.
+      COMPOSE_PROJECT_NAME: portal-ci
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -20,8 +23,24 @@ jobs:
       - name: Pull Docker Images
         run: docker compose pull
 
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      # Built with buildx and its layers cached in GitHub Actions, so a change that
+      # leaves the dependencies alone doesn't install them all again.
+      - name: Build the portal image
+        uses: docker/bake-action@59cb1203cd42bcefd40a1b6d73b589e48c86040e # v7.5.0
+        with:
+          files: compose.yaml
+          targets: portal
+          load: true
+          set: |
+            portal.tags=portal-ci-portal
+            portal.cache-from=type=gha,scope=portal
+            portal.cache-to=type=gha,scope=portal,mode=max
+
       - name: Start DB and Backend
-        run: docker compose up -d postgresql portal
+        run: docker compose up -d --no-build postgresql portal
 
       - name: Wait for Services (PostgreSQL and Backend)
         run: |
