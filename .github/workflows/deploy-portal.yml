@@ -30,6 +30,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Point the frontend at its own origin
+        run: |
+          sed "s|API_BASE_URL: 'http://localhost:5050'|API_BASE_URL: ''|" frontend/config.docker.js > frontend/public/config.js
+          grep -q "API_BASE_URL: ''" frontend/public/config.js
+      # A plain build, no layer cache. Measured on this workflow: 78-101 s for any change,
+      # where the GitHub Actions layer cache took 84-282 s whenever the image's contents
+      # changed (importing and re-exporting the big layers) and only won when they didn't.
+      # The build comes first: it needs no credentials, and they're short-lived.
+      - name: Build the image
+        run: docker build --platform linux/amd64 -t "$IMAGE" .
       - name: Authenticate to GCP
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
@@ -37,33 +47,10 @@ jobs:
           service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
       - name: Set up gcloud
         uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
-      - name: Point the frontend at its own origin
+      - name: Push the image
         run: |
-          sed "s|API_BASE_URL: 'http://localhost:5050'|API_BASE_URL: ''|" frontend/config.docker.js > frontend/public/config.js
-          grep -q "API_BASE_URL: ''" frontend/public/config.js
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        with:
-          # The runner is thrown away after the job: removing the builder only takes time.
-          cleanup: false
-      - name: Log in to Artifact Registry
-        run: gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
-      # The layers are cached between runs: a change rebuilds only the layers from what
-      # it touches.
-      - name: Build and push the image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          platforms: linux/amd64
-          push: true
-          provenance: false
-          tags: ${{ env.IMAGE }}
-          # Its own scope, as the Alembic test's image differs (config.js) and a scope
-          # holds only its last writer's layers. The Alembic test's is a fallback.
-          cache-from: |
-            type=gha,scope=portal-deploy
-            type=gha,scope=portal-alembic
-          cache-to: type=gha,scope=portal-deploy,mode=max
+          gcloud auth configure-docker "${GCP_REGION}-docker.pkg.dev" --quiet
+          docker push "$IMAGE"
       - name: Deploy
         id: deploy
         run: |
