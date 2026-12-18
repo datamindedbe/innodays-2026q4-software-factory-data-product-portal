@@ -8,90 +8,95 @@ permissions:
   contents: read
   pull-requests: read  # to list a PR's files: .github/actions/affected
 
+# A newer push to a PR makes its older run pointless.
+concurrency:
+  group: alembic-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  # The backend's own virtualenv against a Postgres service, as the backend's test shards
+  # run: no image to build, which took most of this job's time. The deploy still builds
+  # the image on every push to main.
   incremental_migration_test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      # So the image built below has the name compose looks for: <project>-portal.
-      COMPOSE_PROJECT_NAME: portal
+    services:
+      postgres:
+        image: pgvector/pgvector:0.8.0-pg17
+        env:
+          POSTGRES_PASSWORD: abc123
+          POSTGRES_USER: postgres
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 25
+        ports:
+          - 5432:5432
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-
-      # The job starts at once and only tests when the PR touches what the image is built
-      # from (or CI), other than the frontend's code, which the Tests workflow builds. A
+      # The job starts at once and only tests when the PR touches the backend (or CI). A
       # push to main always tests.
-      - name: Does the PR touch the image?
+      - name: Does the PR touch the backend?
         id: affected
         uses: ./.github/actions/affected
         with:
-          paths: '^(Dockerfile$|compose\.yaml$|\.dockerignore$|backend/|plugins/|sdk/|tools/poetry/|frontend/(package\.json|package-lock\.json|patches/|config\.docker\.js$))'
-
-      - name: Pull Docker Images
+          paths: '^(backend|plugins|tools/poetry)/'
+      - name: Setup Python
         if: steps.affected.outputs.run == 'true'
-        run: docker compose pull postgresql mailhog
-
-      - name: Set up Docker Buildx
-        if: steps.affected.outputs.run == 'true'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          # The runner is thrown away after the job: removing the builder only takes time.
-          cleanup: false
-
-      # The layers are cached between runs. Only main writes the cache: a PR reads
-      # main's, and writing its own would cost the export and crowd main's out of the
-      # repository's cache. Its own scope: the deploy's image differs (its config.js),
-      # and a scope holds only its last writer's layers. The deploy's is a fallback.
-      - name: Build the portal image
+          python-version-file: 'backend/.python-version'
+      # The backend's virtualenv itself, shared with the test shards: on a hit there's
+      # nothing to install, and no Poetry.
+      - name: Restore the backend's virtualenv
         if: steps.affected.outputs.run == 'true'
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: venv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          context: .
-          platforms: linux/amd64
-          load: true
-          tags: portal-portal
-          cache-from: |
-            type=gha,scope=portal-alembic
-            type=gha,scope=portal-deploy
-          cache-to: ${{ github.event_name == 'push' && 'type=gha,scope=portal-alembic,mode=max' || '' }}
+          path: backend/.venv
+          key: backend-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('backend/.python-version', 'backend/pyproject.toml', 'backend/poetry.lock', 'plugins/pyproject.toml') }}
+      - name: Install Poetry
+        if: steps.affected.outputs.run == 'true' && steps.venv.outputs.cache-hit != 'true'
+        uses: ./.github/actions/install-poetry
+      - name: Install Task
+        if: steps.affected.outputs.run == 'true' && steps.venv.outputs.cache-hit != 'true'
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Install dependencies
+        if: steps.affected.outputs.run == 'true' && steps.venv.outputs.cache-hit != 'true'
+        run: task setup:backend
 
-      - name: Start DB and Backend
+      # Each step below runs with the settings the image runs with (.env.docker), with
+      # the database on the service.
+      - name: Set up the database from the sample data
         if: steps.affected.outputs.run == 'true'
-        run: docker compose up -d --no-build postgresql portal
-
-      - name: Wait for Services (PostgreSQL and Backend)
-        if: steps.affected.outputs.run == 'true'
+        working-directory: ./backend
         run: |
-          for service in postgresql portal; do
-            echo "Waiting for $service to be healthy..."
-            for i in {1..30}; do
-              ID=$(docker compose ps -q $service)
-              if [ "$ID" != "" ]; then
-                STATUS=$(docker inspect --format='{{.State.Health.Status}}' $ID)
-                echo "$service status: $STATUS"
-                if [ "$STATUS" = "healthy" ]; then
-                  break
-                fi
-              fi
-              if [ $i -eq 30 ]; then
-                echo "$service failed to become healthy in time"
-                docker compose logs $service
-                exit 1
-              fi
-              sleep 2
-            done
-          done
+          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432
+          . .venv/bin/activate
+          python -m app.db_tool init --force sample_data.sql
 
       - name: Downgrade and Reapply Latest Migration
         if: steps.affected.outputs.run == 'true'
-        run: docker compose exec portal python -m app.db_tool check-latest-migration
-
-      - name: Verify Frontend API is Responding
-        if: steps.affected.outputs.run == 'true'
+        working-directory: ./backend
         run: |
-          STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:5050)
-          echo "Frontend HTTP status code: $STATUS_CODE"
-          test "$STATUS_CODE" -eq 200
+          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432
+          . .venv/bin/activate
+          python -m app.db_tool check-latest-migration
+
+      - name: Verify the API is Responding
+        if: steps.affected.outputs.run == 'true'
+        working-directory: ./backend
+        run: |
+          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432
+          . .venv/bin/activate
+          uvicorn app.main:app --host 127.0.0.1 --port 5050 > ../uvicorn.log 2>&1 &
+          for _ in $(seq 60); do
+            if curl -sf http://127.0.0.1:5050/api/v2/version; then echo; exit 0; fi
+            sleep 1
+          done
+          echo "The API didn't answer within 60 s"
+          cat ../uvicorn.log
+          exit 1
