@@ -51,6 +51,8 @@
 }
 
 .hopper {
+    position: relative;
+
     @media (prefers-reduced-motion: no-preference) {
         animation: hop 0.8s ease-in-out infinite;
     }
@@ -70,4 +72,14 @@
         width: 4rem;
         height: 6rem;
     }
+}
+
+.hat {
+    position: absolute;
+    top: 0;
+    left: 2rem;
+    width: 5rem;
+    height: 3.5rem;
+    z-index: 1;
+    transform: rotate(-8deg);
 }
