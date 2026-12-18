@@ -1,24 +1,7 @@
-$color-grey: #6b7280;
+@use "@/styles/globals";
 
-$color-red-primary: #ef4444;
-$color-red-primary-hover: #dc2626;
-$color-red-tint: #fee2e2;
-$color-orange-primary: #f97316;
-$color-orange-primary-hover: #ea580c;
-$color-orange-tint: #ffedd5;
-$color-yellow-primary: #facc15;
-$color-yellow-primary-hover: #eab308;
-$color-yellow-tint: #fef9c3;
+$color-grey: #6b7280;
 $color-yellow-text: #1f2937;
-$color-green-primary: #16a34a;
-$color-green-primary-hover: #15803d;
-$color-green-tint: #dcfce7;
-$color-blue-primary: #3b82f6;
-$color-blue-primary-hover: #2563eb;
-$color-blue-tint: #dbeafe;
-$color-violet-primary: #8b5cf6;
-$color-violet-primary-hover: #7c3aed;
-$color-violet-tint: #ede9fe;
 
 @mixin variant($name, $primary, $hover, $tint, $text: white) {
     .icon.#{$name} {
@@ -76,9 +59,6 @@ $color-violet-tint: #ede9fe;
     justify-content: space-between;
 }
 
-@include variant(red, $color-red-primary, $color-red-primary-hover, $color-red-tint);
-@include variant(orange, $color-orange-primary, $color-orange-primary-hover, $color-orange-tint);
-@include variant(yellow, $color-yellow-primary, $color-yellow-primary-hover, $color-yellow-tint, $color-yellow-text);
-@include variant(green, $color-green-primary, $color-green-primary-hover, $color-green-tint);
-@include variant(blue, $color-blue-primary, $color-blue-primary-hover, $color-blue-tint);
-@include variant(violet, $color-violet-primary, $color-violet-primary-hover, $color-violet-tint);
+@include variant(red, globals.$red-7, globals.$red-8, globals.$red-1);
+@include variant(yellow, globals.$yellow-6, globals.$yellow-7, globals.$yellow-1, $color-yellow-text);
+@include variant(violet, globals.$purple-7, globals.$purple-8, globals.$purple-1);

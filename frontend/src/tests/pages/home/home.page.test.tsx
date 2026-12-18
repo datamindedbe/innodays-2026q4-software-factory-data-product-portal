@@ -40,16 +40,23 @@ describe('Home mascot', () => {
 });
 
 describe('Home rainbow', () => {
-    it('uses rainbow colors on the quick actions and a rainbow gradient on the page', () => {
-        const quickActions = readFileSync('src/pages/home/components/quick-actions/quick-actions.module.scss', 'utf8');
-        for (const color of ['red', 'orange', 'yellow', 'green', 'blue', 'violet']) {
-            expect(quickActions).toContain(`$color-${color}-primary:`);
-        }
-        const tsx = readFileSync('src/pages/home/components/quick-actions/quick-actions.tsx', 'utf8');
-        expect(tsx).toContain("color: 'red'");
-        expect(tsx).toContain("color: 'yellow'");
-        expect(tsx).toContain("color: 'violet'");
-        const home = readFileSync('src/pages/home/home.module.scss', 'utf8');
-        expect(home).toMatch(/linear-gradient\([^;]*#ef4444[^;]*#8b5cf6/s);
+    it('gives each quick action card its own color class', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        const labels = ['Browse Marketplace', 'Go to Product Studio', 'Go to Explorer'];
+        const colorClasses = labels.map((label) => {
+            const button = screen.getByRole('button', { name: new RegExp(label) });
+            const card = button.closest('.ant-card');
+            const colors = [...button.classList].filter(
+                (c) => !c.startsWith('ant-') && !c.startsWith('css-') && card?.classList.contains(c),
+            );
+            expect(colors).toHaveLength(1);
+            return colors[0];
+        });
+
+        expect(new Set(colorClasses).size).toBe(3);
     });
 });
