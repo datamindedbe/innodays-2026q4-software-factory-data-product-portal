@@ -9,7 +9,7 @@ import {
 } from '@ant-design/icons';
 import { Flex, Layout, Menu, type MenuProps, Space } from 'antd';
 import clsx from 'clsx';
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, useMatches } from 'react-router';
@@ -24,6 +24,26 @@ import { selectWizardEnabled, toggleWizard } from '@/store/features/wizard/wizar
 import { AuthorizationAction } from '@/types/authorization/rbac-actions.ts';
 import { ApplicationPaths } from '@/types/navigation.ts';
 import styles from './sidebar.module.scss';
+
+const SHUFFLE_INTERVAL_MS = 2000;
+const MENU_KEYS: string[] = [
+    ApplicationPaths.Home,
+    ApplicationPaths.Studio,
+    ApplicationPaths.Marketplace,
+    ApplicationPaths.Explorer,
+    ApplicationPaths.People,
+    ApplicationPaths.Documentation,
+    'Settings',
+];
+
+const shuffle = (keys: string[]) => {
+    const result = [...keys];
+    for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+};
 
 const KONAMI_CODE = [
     'ArrowUp',
@@ -63,6 +83,13 @@ export const Sidebar = () => {
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [dispatch]);
+
+    const [order, setOrder] = useState(MENU_KEYS);
+
+    useEffect(() => {
+        const interval = setInterval(() => setOrder(shuffle(MENU_KEYS)), SHUFFLE_INTERVAL_MS);
+        return () => clearInterval(interval);
+    }, []);
 
     let navigationMenuItems: MenuProps['items'] = [
         {
@@ -116,6 +143,10 @@ export const Sidebar = () => {
             },
         ];
     }
+
+    navigationMenuItems = [...navigationMenuItems].sort(
+        (a, b) => order.indexOf(String(a?.key)) - order.indexOf(String(b?.key)),
+    );
 
     const rootPath =
         matches.map((match) => match.pathname).find((path) => path !== ApplicationPaths.Home) || ApplicationPaths.Home;
