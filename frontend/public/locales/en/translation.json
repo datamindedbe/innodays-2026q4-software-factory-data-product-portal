@@ -971,6 +971,7 @@
     "Shows Output Ports in the explorer, when this is disabled Output Ports are abstracted as direct connections between Data Products and/or Explorations": "Shows $t(Output Ports) in the explorer, when this is disabled $t(Output Ports) are abstracted as direct connections between $t(Data Products) and/or Explorations",
     "Sign in": "Sign in",
     "Sign out": "Sign out",
+    "Snowflake companion floating around": "Snowflake companion floating around",
     "Some Environment Settings are not valid": "Some Environment Settings are not valid",
     "Something is wrong or will be: late or incomplete data, an incident or planned maintenance.": "Something is wrong or will be: late or incomplete data, an incident or planned maintenance.",
     "Sorry, something went wrong": "Sorry, something went wrong",

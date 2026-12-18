@@ -18,21 +18,31 @@
     }
 }
 
-@keyframes wander {
-    0% {
-        left: calc((100% - 16rem) * 0.05);
-    }
-    25% {
-        left: calc((100% - 16rem) * 0.7);
+@keyframes float {
+    0%,
+    100% {
+        translate: 0 0;
     }
     50% {
-        left: calc((100% - 16rem) * 0.35);
+        translate: 0 -2rem;
+    }
+}
+
+@keyframes wander {
+    0% {
+        left: calc((100% - 21rem) * 0.05);
+    }
+    25% {
+        left: calc((100% - 21rem) * 0.7);
+    }
+    50% {
+        left: calc((100% - 21rem) * 0.35);
     }
     75% {
-        left: calc((100% - 16rem) * 0.85);
+        left: calc((100% - 21rem) * 0.85);
     }
     100% {
-        left: calc((100% - 16rem) * 0.05);
+        left: calc((100% - 21rem) * 0.05);
     }
 }
 
@@ -42,7 +52,7 @@
     pointer-events: none;
     position: fixed;
     bottom: 1rem;
-    left: calc((100% - 16rem) * 0.05);
+    left: calc((100% - 21rem) * 0.05);
     z-index: 1;
 
     @media (prefers-reduced-motion: no-preference) {
@@ -69,5 +79,16 @@
     svg {
         width: 4rem;
         height: 6rem;
+    }
+}
+
+.snowflake {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: float 2.3s ease-in-out 0.7s infinite;
+    }
+
+    svg {
+        width: 5rem;
+        height: 5rem;
     }
 }

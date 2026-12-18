@@ -45,6 +45,14 @@ describe('Home mascot', () => {
 
         expect(await screen.findByLabelText('Paperclip companion bouncing around')).toBeInTheDocument();
     });
+    it('renders the snowflake companion', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByLabelText('Snowflake companion floating around')).toBeInTheDocument();
+    });
 });
 
 describe('Home innovation banner', () => {
