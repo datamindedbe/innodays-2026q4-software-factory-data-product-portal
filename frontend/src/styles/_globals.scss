@@ -22,7 +22,13 @@
     overflow-x: auto;
 }
 
+html {
+    overflow: hidden;
+}
+
 body {
+    transform: rotate(variables.$ui-tilt-angle);
+    transform-origin: center;
     height: 100%;
     min-height: 100dvh;
 
