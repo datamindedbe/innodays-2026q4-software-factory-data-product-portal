@@ -6,12 +6,14 @@ import { Outlet, useLocation } from 'react-router';
 import { Navbar } from '@/components/layout/navbar/navbar.component.tsx';
 import { Sidebar } from '@/components/layout/sidebar/sidebar.component.tsx';
 import { PosthogEvents } from '@/constants/posthog.constants';
+import { useRainbowBackground } from '@/hooks/use-rainbow-background.ts';
 import { ApplicationPaths } from '@/types/navigation.ts';
 import styles from './root.module.scss';
 
 export default function RootLayout() {
     const posthog = usePostHog();
     const { pathname } = useLocation();
+    const rainbowBackground = useRainbowBackground();
 
     const isHome = pathname === ApplicationPaths.Home;
     const layoutChildrenWrapperClasses = clsx(styles.childrenWrapper, {
@@ -50,9 +52,13 @@ export default function RootLayout() {
     }, [pathname, posthog]);
 
     return (
-        <Layout className={styles.layoutWrapper} hasSider>
+        <Layout
+            className={clsx(styles.layoutWrapper, { [styles.rainbow]: rainbowBackground })}
+            style={{ backgroundColor: rainbowBackground }}
+            hasSider
+        >
             <Sidebar />
-            <Layout>
+            <Layout className={styles.innerLayout}>
                 <Navbar />
                 <Layout.Content className={styles.layoutContent}>
                     <div className={layoutChildrenWrapperClasses}>
