@@ -64,6 +64,7 @@ from .cloud_event_output_port_technical_asset_link_event import (
     CloudEventOutputPortTechnicalAssetLinkEvent,
 )
 from .cloud_event_technical_asset_event import CloudEventTechnicalAssetEvent
+from .commit_author import CommitAuthor
 from .create_announcement import CreateAnnouncement
 from .create_announcement_response import CreateAnnouncementResponse
 from .create_data_product_life_cycle_response import CreateDataProductLifeCycleResponse
@@ -191,6 +192,7 @@ from .get_all_platform_service_configurations_response import (
 )
 from .get_all_platforms_response import GetAllPlatformsResponse
 from .get_announcements_response import GetAnnouncementsResponse
+from .get_commit_authors_response import GetCommitAuthorsResponse
 from .get_data_product_input_ports_response import GetDataProductInputPortsResponse
 from .get_data_product_output_ports_response import GetDataProductOutputPortsResponse
 from .get_data_product_response import GetDataProductResponse
@@ -536,6 +538,7 @@ __all__ = (
     "CloudEventOutputPortRoleAssignmentEvent",
     "CloudEventOutputPortTechnicalAssetLinkEvent",
     "CloudEventTechnicalAssetEvent",
+    "CommitAuthor",
     "CreateAnnouncement",
     "CreateAnnouncementResponse",
     "CreateDataProductLifeCycleResponse",
@@ -641,6 +644,7 @@ __all__ = (
     "GetAllPlatformServiceConfigurationsResponse",
     "GetAllPlatformsResponse",
     "GetAnnouncementsResponse",
+    "GetCommitAuthorsResponse",
     "GetDataProductInputPortsResponse",
     "GetDataProductOutputPortsResponse",
     "GetDataProductResponse",

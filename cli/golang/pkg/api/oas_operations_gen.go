@@ -63,6 +63,7 @@ const (
 	GetAllAccessDurationsOperation                             OperationName = "GetAllAccessDurations"
 	GetAllPlatformServiceConfigurationsOperation               OperationName = "GetAllPlatformServiceConfigurations"
 	GetAllPlatformsOperation                                   OperationName = "GetAllPlatforms"
+	GetCommitAuthorsOperation                                  OperationName = "GetCommitAuthors"
 	GetCurrentUserOperation                                    OperationName = "GetCurrentUser"
 	GetCurrentUserGroupsOperation                              OperationName = "GetCurrentUserGroups"
 	GetDataProductOperation                                    OperationName = "GetDataProduct"

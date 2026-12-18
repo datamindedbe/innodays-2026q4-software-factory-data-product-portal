@@ -4,6 +4,7 @@ from app.authorization.admin.router import router as admin
 from app.authorization.role_assignments.router import router as role_assignment
 from app.authorization.roles.router import router as role
 from app.authorization.router import router as authorization
+from app.commits.router import router as commit
 from app.configuration.access_durations.router import router as access_duration
 from app.configuration.access_modes.router import (
     router as access_modes,
@@ -82,4 +83,5 @@ router.include_router(exploration)
 router.include_router(access_duration)
 router.include_router(group)
 router.include_router(machine_user)
+router.include_router(commit)
 router.include_router(data_product_machine_user)

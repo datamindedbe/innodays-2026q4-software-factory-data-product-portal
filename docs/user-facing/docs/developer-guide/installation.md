@@ -101,3 +101,10 @@ To enable Conveyor integration:
 #### CLI
 
 A standalone CLI tool is available for interacting with the portal. You can find the executable and instructions in the CLI documentation.
+
+#### Commits page
+
+The Commits page shows how many commits each author made in one GitHub repository, over all time. It is configured through backend environment variables:
+
+- `GITHUB_COMMITS_REPOSITORY`: the repository as `owner/name`. While it is empty the endpoint answers with an error and the page shows that the commits could not be loaded.
+- `GITHUB_COMMITS_TOKEN`: optional GitHub access token. It is required for private repositories and raises the GitHub API rate limit.

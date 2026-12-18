@@ -30,6 +30,7 @@ const services = [
     { name: 'Resource names', file: 'resourceNames' },
     { name: 'Search Data Products', file: 'dataProductsSearch' },
     { name: 'Graph', file: 'graph' },
+    { name: 'Commits', file: 'commits' },
     { name: 'Version', file: 'version' },
     { name: 'CompleteService', file: 'completeService' }, // Always keep this as the last service otherwise the endpoint is not added to the complete service.
 ];

@@ -229,6 +229,10 @@ type GetAllPlatformsRes interface {
 	getAllPlatformsRes()
 }
 
+type GetCommitAuthorsRes interface {
+	getCommitAuthorsRes()
+}
+
 type GetCurrentUserGroupsRes interface {
 	getCurrentUserGroupsRes()
 }

@@ -1,4 +1,4 @@
-import { api } from "@/store/api/services/generated/graphApi";
+import { api } from "@/store/api/services/generated/commitsApi";
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
     getVersion: build.query<GetVersionApiResponse, GetVersionApiArg>({

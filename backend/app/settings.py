@@ -106,6 +106,8 @@ class Settings(BaseSettings):
     ]
 
     GITHUB_ORG: str = ""
+    GITHUB_COMMITS_REPOSITORY: str = ""
+    GITHUB_COMMITS_TOKEN: Optional[str] = None
 
     AWS_SESSION_DURATION: int = 900
 

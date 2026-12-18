@@ -1148,6 +1148,32 @@ func (s *CancelInputPortForExplorationResponse) SetInputPortID(val uuid.UUID) {
 
 func (*CancelInputPortForExplorationResponse) cancelInputPortForExplorationRes() {}
 
+// Ref: #/components/schemas/CommitAuthor
+type CommitAuthor struct {
+	Author  string `json:"author"`
+	Commits int    `json:"commits"`
+}
+
+// GetAuthor returns the value of Author.
+func (s *CommitAuthor) GetAuthor() string {
+	return s.Author
+}
+
+// GetCommits returns the value of Commits.
+func (s *CommitAuthor) GetCommits() int {
+	return s.Commits
+}
+
+// SetAuthor sets the value of Author.
+func (s *CommitAuthor) SetAuthor(val string) {
+	s.Author = val
+}
+
+// SetCommits sets the value of Commits.
+func (s *CommitAuthor) SetCommits(val int) {
+	s.Commits = val
+}
+
 // Ref: #/components/schemas/CreateAnnouncement
 type CreateAnnouncement struct {
 	Type    AnnouncementType            `json:"type"`
@@ -5116,6 +5142,23 @@ func (s *GetAnnouncementsResponse) SetAnnouncements(val []Announcement) {
 
 func (*GetAnnouncementsResponse) getOutputPortAnnouncementsRes() {}
 
+// Ref: #/components/schemas/GetCommitAuthorsResponse
+type GetCommitAuthorsResponse struct {
+	Authors []CommitAuthor `json:"authors"`
+}
+
+// GetAuthors returns the value of Authors.
+func (s *GetCommitAuthorsResponse) GetAuthors() []CommitAuthor {
+	return s.Authors
+}
+
+// SetAuthors sets the value of Authors.
+func (s *GetCommitAuthorsResponse) SetAuthors(val []CommitAuthor) {
+	s.Authors = val
+}
+
+func (*GetCommitAuthorsResponse) getCommitAuthorsRes() {}
+
 type GetCurrentUserForbiddenApplicationJSON jx.Raw
 
 func (*GetCurrentUserForbiddenApplicationJSON) getCurrentUserRes() {}
@@ -7809,6 +7852,7 @@ func (*HTTPValidationError) getAdminElevationRes()                              
 func (*HTTPValidationError) getAllAccessDurationsRes()                             {}
 func (*HTTPValidationError) getAllPlatformServiceConfigurationsRes()               {}
 func (*HTTPValidationError) getAllPlatformsRes()                                   {}
+func (*HTTPValidationError) getCommitAuthorsRes()                                  {}
 func (*HTTPValidationError) getCurrentUserGroupsRes()                              {}
 func (*HTTPValidationError) getCurrentUserRes()                                    {}
 func (*HTTPValidationError) getDataProductEventHistoryRes()                        {}

@@ -1,4 +1,5 @@
 import {
+    BranchesOutlined,
     CompassOutlined,
     FileSearchOutlined,
     HomeOutlined,
@@ -32,6 +33,7 @@ const MENU_KEYS: string[] = [
     ApplicationPaths.Marketplace,
     ApplicationPaths.Explorer,
     ApplicationPaths.People,
+    ApplicationPaths.Commits,
     ApplicationPaths.Documentation,
     'Settings',
 ];
@@ -116,6 +118,11 @@ export const Sidebar = () => {
             label: <Link to={ApplicationPaths.People}>{t('People')}</Link>,
             icon: <TeamOutlined />,
             key: ApplicationPaths.People,
+        },
+        {
+            label: <Link to={ApplicationPaths.Commits}>{t('Commits')}</Link>,
+            icon: <BranchesOutlined />,
+            key: ApplicationPaths.Commits,
         },
         {
             label: (

@@ -31,6 +31,14 @@ describe('Sidebar', () => {
         expect(scss).toMatch(/prefers-reduced-motion: reduce\)\s*{\s*animation: none;/);
     });
 
+    it('shows a Commits entry linking to the commits page', async () => {
+        const router = createMemoryRouter([{ path: '*', element: <Sidebar /> }]);
+        renderWithProviders(<RouterProvider router={router} />);
+
+        const entry = await screen.findByText('Commits');
+        expect(entry.closest('a')).toHaveAttribute('href', '/commits');
+    });
+
     describe('shuffling', () => {
         afterEach(() => {
             vi.useRealTimers();

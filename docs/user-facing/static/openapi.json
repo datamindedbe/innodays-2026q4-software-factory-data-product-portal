@@ -10663,6 +10663,37 @@
         }
       }
     },
+    "/api/v2/commits/authors": {
+      "get": {
+        "tags": [
+          "Commits"
+        ],
+        "summary": "Get Commit Authors",
+        "operationId": "get_commit_authors",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCommitAuthorsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/data_products/{id}/machine-users": {
       "get": {
         "tags": [
@@ -12512,6 +12543,24 @@
           "data"
         ],
         "title": "CloudEvent_TechnicalAssetEvent"
+      },
+      "CommitAuthor": {
+        "properties": {
+          "author": {
+            "type": "string",
+            "title": "Author"
+          },
+          "commits": {
+            "type": "integer",
+            "title": "Commits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "author",
+          "commits"
+        ],
+        "title": "CommitAuthor"
       },
       "CreateAnnouncement": {
         "properties": {
@@ -15279,6 +15328,22 @@
           "announcements"
         ],
         "title": "GetAnnouncementsResponse"
+      },
+      "GetCommitAuthorsResponse": {
+        "properties": {
+          "authors": {
+            "items": {
+              "$ref": "#/components/schemas/CommitAuthor"
+            },
+            "type": "array",
+            "title": "Authors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "authors"
+        ],
+        "title": "GetCommitAuthorsResponse"
       },
       "GetDataProductInputPortsResponse": {
         "properties": {
