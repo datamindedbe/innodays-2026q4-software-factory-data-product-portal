@@ -69,12 +69,12 @@ jobs:
         run: task setup:backend
 
       # Each step below runs with the settings the image runs with (.env.docker), with
-      # the database on the service.
+      # the database on the service and the logs where the runner may write.
       - name: Set up the database from the sample data
         if: steps.affected.outputs.run == 'true'
         working-directory: ./backend
         run: |
-          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432
+          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432 LOGGING_DIRECTORY=./logs
           . .venv/bin/activate
           python -m app.db_tool init --force sample_data.sql
 
@@ -82,7 +82,7 @@ jobs:
         if: steps.affected.outputs.run == 'true'
         working-directory: ./backend
         run: |
-          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432
+          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432 LOGGING_DIRECTORY=./logs
           . .venv/bin/activate
           python -m app.db_tool check-latest-migration
 
@@ -90,7 +90,7 @@ jobs:
         if: steps.affected.outputs.run == 'true'
         working-directory: ./backend
         run: |
-          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432
+          set -a; . ../.env.docker; set +a; export POSTGRES_SERVER=localhost POSTGRES_PORT=5432 LOGGING_DIRECTORY=./logs
           . .venv/bin/activate
           uvicorn app.main:app --host 127.0.0.1 --port 5050 > ../uvicorn.log 2>&1 &
           for _ in $(seq 60); do
