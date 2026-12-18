@@ -4,77 +4,28 @@ on:
     branches: ['*']
 permissions:
   contents: read
+  pull-requests: read  # to list a PR's files: .github/actions/affected
 # A newer push to a PR makes its older run pointless.
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
-# The slow suites run as shards side by side, each on its own runner. A job with the
-# suite's old name then gathers them, so the required checks keep their names.
+# Every job starts at once: none waits on another but the gathering ones. The slow suites run
+# as shards side by side, each on its own runner, and a job with the suite's old name then
+# gathers them, so the required checks keep their names. The jobs are listed slowest first,
+# so the slow ones are queued first when runners are short.
 env:
-  BACKEND_SHARDS: 4
+  BACKEND_SHARDS: 6
   FRONTEND_SHARDS: 3
 
 jobs:
-  # Which parts of the repository the PR touches, so the jobs for the others are skipped:
-  # a skipped job reports success to its required check. A change to CI itself runs
-  # everything, and so does this job failing.
-  changes:
-    name: Find what the PR changes
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
-    outputs:
-      backend: ${{ steps.areas.outputs.backend }}
-      sdk: ${{ steps.areas.outputs.sdk }}
-      go: ${{ steps.areas.outputs.go }}
-      helm: ${{ steps.areas.outputs.helm }}
-    steps:
-      - name: Sort the changed files into areas
-        id: areas
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')
-          all=false
-          # The API lists at most 3000 files.
-          if [ "$(printf '%s\n' "$files" | grep -c .)" -ge 3000 ] || printf '%s\n' "$files" | grep -qE '^(\.github/|Taskfile\.yml$)'; then all=true; fi
-          area() { if [ "$all" = true ] || printf '%s\n' "$files" | grep -qE "$2"; then echo "$1=true"; else echo "$1=false"; fi; }
-          {
-            area backend '^(backend|plugins|tools/poetry)/'
-            area sdk '^(sdk|tools/poetry)/'
-            area go '^cli/golang/'
-            area helm '^helm/'
-          } | tee -a "$GITHUB_OUTPUT"
-
-  environment:
-    name: Setup test environment
-    runs-on: ubuntu-latest
-    outputs:
-      POSTGRES_PASSWORD: ${{ steps.out.outputs.POSTGRES_PASSWORD }}
-      POSTGRES_USER: ${{ steps.out.outputs.POSTGRES_USER }}
-      POSTGRES_DB: ${{ steps.out.outputs.POSTGRES_DB }}
-      POSTGRES_PORT: ${{ steps.out.outputs.POSTGRES_PORT }}
-      POSTGRES_SERVER: ${{ steps.out.outputs.POSTGRES_SERVER }}
-    steps:
-      - name: Checkout github repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set test environment variables as outputs
-        id: out
-        working-directory: ./backend
-        run: cat .test.env >> $GITHUB_OUTPUT
-
   test-backend-shard:
     name: Backend tests (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6]
     # The values of backend/.test.env, inline, so the shards needn't wait for the
     # environment job: a service can't read a file.
     services:
@@ -94,34 +45,45 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job always starts, at once; it only does its work when the PR touches
+      # the backend (or CI), and otherwise passes.
+      - name: Does the PR touch the backend?
+        id: affected
+        uses: ./.github/actions/affected
+        with:
+          paths: '^(backend|plugins|tools/poetry)/'
       - name: Setup Python
+        if: steps.affected.outputs.run == 'true'
         id: python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: 'backend/.python-version'
       # The backend's virtualenv itself: on a hit there's nothing to install, and no Poetry.
       - name: Restore the backend's virtualenv
+        if: steps.affected.outputs.run == 'true'
         id: venv
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: backend/.venv
           key: backend-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('backend/.python-version', 'backend/pyproject.toml', 'backend/poetry.lock', 'plugins/pyproject.toml') }}
       - name: Install Poetry
-        if: steps.venv.outputs.cache-hit != 'true'
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
         uses: ./.github/actions/install-poetry
       - name: Install Task
-        if: steps.venv.outputs.cache-hit != 'true'
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
         uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
       - name: Install dependencies
-        if: steps.venv.outputs.cache-hit != 'true'
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
         run: task setup:backend
       - name: Run the automated tests
+        if: steps.affected.outputs.run == 'true'
         working-directory: ./backend
         run: . .venv/bin/activate && pytest -n logical --dist worksteal --cov=app --cov-report= tests/
         env:
           PYTEST_SHARD: ${{ matrix.shard }}/${{ env.BACKEND_SHARDS }}
           PYTEST_DURATIONS_OUT: durations.json
       - name: Keep the coverage data
+        if: steps.affected.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-coverage-${{ matrix.shard }}
@@ -129,135 +91,59 @@ jobs:
           include-hidden-files: true
           retention-days: 1
       - name: Keep how long each test file took
+        if: steps.affected.outputs.run == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-durations-${{ matrix.shard }}
           path: backend/durations.json
           retention-days: 7
 
-  # Beside the shards, not after one of them: they'd make that shard the slowest. They
-  # use SQLite, so no Postgres.
-  test-plugins:
-    name: Plugin tests
+  # prek, not pre-commit: the same hooks, with their environments cached between runs
+  # and the independent ones side by side (priority in .pre-commit-config.yaml). On a
+  # PR, only on the files it changes, as a commit's hooks would run.
+  pre-commit:
+    name: Run pre-commit hooks
     runs-on: ubuntu-latest
-    needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.backend != 'false' }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Python
-        id: python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: 'backend/.python-version'
-      # The backend's virtualenv itself: on a hit there's nothing to install, and no Poetry.
-      - name: Restore the backend's virtualenv
-        id: venv
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: backend/.venv
-          key: backend-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('backend/.python-version', 'backend/pyproject.toml', 'backend/poetry.lock', 'plugins/pyproject.toml') }}
-      - name: Install Poetry
-        if: steps.venv.outputs.cache-hit != 'true'
-        uses: ./.github/actions/install-poetry
-      - name: Install Task
-        if: steps.venv.outputs.cache-hit != 'true'
-        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
-      - name: Install dependencies
-        if: steps.venv.outputs.cache-hit != 'true'
-        run: task setup:backend
-      - name: Run the plugin tests
-        working-directory: ./backend
-        run: . .venv/bin/activate && pytest -c pytest.ini --cov=portal_plugins --cov-report=term ../plugins
-
-  test-backend:
-    name: Run backend tests
-    runs-on: ubuntu-latest
-    needs: [test-backend-shard, test-plugins]
-    if: always()
-    permissions:
-      contents: read
-      actions: read  # to show the failed shards' logs
-    steps:
-      - name: Show what failed in the shards
-        if: ${{ !contains(fromJSON('["success", "skipped"]'), needs.test-backend-shard.result) || !contains(fromJSON('["success", "skipped"]'), needs.test-plugins.result) }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run view ${{ github.run_id }} -R ${{ github.repository }} --log-failed | tail -n 200
-          echo "::error::Backend shards: ${{ needs.test-backend-shard.result }}; plugin tests: ${{ needs.test-plugins.result }}"
-          exit 1
-      - name: Checkout
-        if: needs.test-backend-shard.result == 'success'
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Gather the shards' coverage data
-        if: needs.test-backend-shard.result == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: backend-coverage-*
-          path: coverage
-      # Commit this artifact as backend/tests/shard_durations.json when the shards drift apart.
-      - name: Gather how long each test file took
-        if: needs.test-backend-shard.result == 'success'
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: backend-durations-*
-          path: durations
-      - name: Merge the durations
-        if: needs.test-backend-shard.result == 'success'
-        run: jq -S -s 'add' durations/*/durations.json > shard_durations.json
-      - name: Keep the merged durations
-        if: needs.test-backend-shard.result == 'success'
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: backend-shard-durations
-          path: shard_durations.json
-          retention-days: 30
-      - name: Combine the coverage
-        if: needs.test-backend-shard.result == 'success'
-        working-directory: ./backend
-        run: |
-          for shard in ../coverage/backend-coverage-*; do cp "$shard/.coverage" ".coverage.${shard##*-}"; done
-          pipx run coverage==7.17.0 combine
-          pipx run coverage==7.17.0 report --skip-covered --skip-empty | tail -n 3
-          pipx run coverage==7.17.0 xml
-      - name: Ensure 100% coverage for router files
-        if: needs.test-backend-shard.result == 'success'
-        working-directory: ./scripts
-        run: ./check_coverage.sh
-
-  test-sdk:
-    name: Run SDK tests
-    runs-on: ubuntu-latest
-    needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.sdk != 'false' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Setup Python
-        id: python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: 'sdk/.python-version'
-      - name: Restore the SDK's virtualenv
-        id: venv
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: sdk/.venv
-          key: sdk-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('sdk/.python-version', 'sdk/pyproject.toml', 'sdk/poetry.lock') }}
-      - name: Install Poetry
-        if: steps.venv.outputs.cache-hit != 'true'
-        uses: ./.github/actions/install-poetry
-      - name: Install Task
-        if: steps.venv.outputs.cache-hit != 'true'
-        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
-      - name: Install dependencies
-        if: steps.venv.outputs.cache-hit != 'true'
-        run: task setup:sdk
-      - name: Run the automated tests
-        working-directory: ./sdk
-        id: run-test
-        run: . .venv/bin/activate && pytest -v
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+    - name: Install Poetry
+      uses: ./.github/actions/install-poetry
+    - name: Setup Python
+      id: python
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version-file: 'backend/.python-version'
+    - name: Setup Node.js
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: 'frontend/package.json'
+    - name: Restore node_modules
+      id: node-modules
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: frontend/node_modules
+        key: node-modules-${{ runner.os }}-${{ hashFiles('frontend/package.json', 'frontend/package-lock.json', 'frontend/patches/**') }}
+    - name: Install Task
+      uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+    - name: Restore the backend's virtualenv
+      id: venv
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: backend/.venv
+        key: backend-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('backend/.python-version', 'backend/pyproject.toml', 'backend/poetry.lock', 'plugins/pyproject.toml') }}
+    - name: Install Python dependencies
+      if: steps.venv.outputs.cache-hit != 'true'
+      run: task setup:backend
+    - name: Install npm dependencies
+      if: steps.node-modules.outputs.cache-hit != 'true'
+      run: task setup:frontend
+    - name: Run prek
+      uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+      with:
+        extra-args: --from-ref origin/${{ github.base_ref }} --to-ref HEAD
 
   test-frontend-shard:
     name: Frontend tests (shard ${{ matrix.shard }})
@@ -320,6 +206,221 @@ jobs:
         run: npm run build:prd
         working-directory: frontend
 
+  lint-golang:
+    name: Run Go linters
+    permissions:
+      contents: read  # for actions/checkout to fetch code
+      pull-requests: read  # for golangci/golangci-lint-action to fetch pull requests
+    if: ${{ github.actor != 'dependabot[bot]' || contains(github.head_ref, 'dependabot/go_modules') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job always starts, at once; it only does its work when the PR touches
+      # the Go CLI (or CI), and otherwise passes.
+      - name: Does the PR touch the Go CLI?
+        id: affected
+        uses: ./.github/actions/affected
+        with:
+          paths: '^cli/golang/'
+      - name: Set up Go
+        if: steps.affected.outputs.run == 'true'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: cli/golang/go.mod
+          cache-dependency-path: cli/golang/go.sum
+      - name: Run golangci-lint
+        if: steps.affected.outputs.run == 'true'
+        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
+        with:
+          args: --timeout 15m0s
+          working-directory: cli/golang
+
+  # Beside the shards, not after one of them: they'd make that shard the slowest. They
+  # use SQLite, so no Postgres.
+  test-plugins:
+    name: Plugin tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job always starts, at once; it only does its work when the PR touches
+      # the backend (or CI), and otherwise passes.
+      - name: Does the PR touch the backend?
+        id: affected
+        uses: ./.github/actions/affected
+        with:
+          paths: '^(backend|plugins|tools/poetry)/'
+      - name: Setup Python
+        if: steps.affected.outputs.run == 'true'
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: 'backend/.python-version'
+      # The backend's virtualenv itself: on a hit there's nothing to install, and no Poetry.
+      - name: Restore the backend's virtualenv
+        if: steps.affected.outputs.run == 'true'
+        id: venv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: backend/.venv
+          key: backend-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('backend/.python-version', 'backend/pyproject.toml', 'backend/poetry.lock', 'plugins/pyproject.toml') }}
+      - name: Install Poetry
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
+        uses: ./.github/actions/install-poetry
+      - name: Install Task
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Install dependencies
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
+        run: task setup:backend
+      - name: Run the plugin tests
+        if: steps.affected.outputs.run == 'true'
+        working-directory: ./backend
+        run: . .venv/bin/activate && pytest -c pytest.ini --cov=portal_plugins --cov-report=term ../plugins
+
+  test-sdk:
+    name: Run SDK tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job always starts, at once; it only does its work when the PR touches
+      # the SDK (or CI), and otherwise passes.
+      - name: Does the PR touch the SDK?
+        id: affected
+        uses: ./.github/actions/affected
+        with:
+          paths: '^(sdk|tools/poetry)/'
+      - name: Setup Python
+        if: steps.affected.outputs.run == 'true'
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: 'sdk/.python-version'
+      - name: Restore the SDK's virtualenv
+        if: steps.affected.outputs.run == 'true'
+        id: venv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sdk/.venv
+          key: sdk-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('sdk/.python-version', 'sdk/pyproject.toml', 'sdk/poetry.lock') }}
+      - name: Install Poetry
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
+        uses: ./.github/actions/install-poetry
+      - name: Install Task
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Install dependencies
+        if: steps.affected.outputs.run == 'true' && (steps.venv.outputs.cache-hit != 'true')
+        run: task setup:sdk
+      - name: Run the automated tests
+        if: steps.affected.outputs.run == 'true'
+        working-directory: ./sdk
+        id: run-test
+        run: . .venv/bin/activate && pytest -v
+
+  validate-helm:
+    name: Validate Helm chart
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job always starts, at once; it only does its work when the PR touches
+      # the Helm chart (or CI), and otherwise passes.
+      - name: Does the PR touch the Helm chart?
+        id: affected
+        uses: ./.github/actions/affected
+        with:
+          paths: '^helm/'
+      - name: Install Task
+        if: steps.affected.outputs.run == 'true'
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Validate Helm chart
+        if: steps.affected.outputs.run == 'true'
+        run: task test:helm
+
+  environment:
+    name: Setup test environment
+    runs-on: ubuntu-latest
+    outputs:
+      POSTGRES_PASSWORD: ${{ steps.out.outputs.POSTGRES_PASSWORD }}
+      POSTGRES_USER: ${{ steps.out.outputs.POSTGRES_USER }}
+      POSTGRES_DB: ${{ steps.out.outputs.POSTGRES_DB }}
+      POSTGRES_PORT: ${{ steps.out.outputs.POSTGRES_PORT }}
+      POSTGRES_SERVER: ${{ steps.out.outputs.POSTGRES_SERVER }}
+    steps:
+      - name: Checkout github repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set test environment variables as outputs
+        id: out
+        working-directory: ./backend
+        run: cat .test.env >> $GITHUB_OUTPUT
+
+  test-backend:
+    name: Run backend tests
+    runs-on: ubuntu-latest
+    needs: [test-backend-shard, test-plugins]
+    if: always()
+    permissions:
+      contents: read
+      actions: read  # to show the failed shards' logs
+      pull-requests: read  # to list the PR's files: .github/actions/affected
+    steps:
+      - name: Show what failed in the shards
+        if: ${{ !contains(fromJSON('["success", "skipped"]'), needs.test-backend-shard.result) || !contains(fromJSON('["success", "skipped"]'), needs.test-plugins.result) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run view ${{ github.run_id }} -R ${{ github.repository }} --log-failed | tail -n 200
+          echo "::error::Backend shards: ${{ needs.test-backend-shard.result }}; plugin tests: ${{ needs.test-plugins.result }}"
+          exit 1
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The job always starts, at once; it only does its work when the PR touches
+      # the backend (or CI), and otherwise passes.
+      - name: Does the PR touch the backend?
+        id: affected
+        uses: ./.github/actions/affected
+        with:
+          paths: '^(backend|plugins|tools/poetry)/'
+      - name: Gather the shards' coverage data
+        if: steps.affected.outputs.run == 'true' && (needs.test-backend-shard.result == 'success')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: backend-coverage-*
+          path: coverage
+      # Commit this artifact as backend/tests/shard_durations.json when the shards drift apart.
+      - name: Gather how long each test file took
+        if: steps.affected.outputs.run == 'true' && (needs.test-backend-shard.result == 'success')
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: backend-durations-*
+          path: durations
+      - name: Merge the durations
+        if: steps.affected.outputs.run == 'true' && (needs.test-backend-shard.result == 'success')
+        run: jq -S -s 'add' durations/*/durations.json > shard_durations.json
+      - name: Keep the merged durations
+        if: steps.affected.outputs.run == 'true' && (needs.test-backend-shard.result == 'success')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backend-shard-durations
+          path: shard_durations.json
+          retention-days: 30
+      - name: Combine the coverage
+        if: steps.affected.outputs.run == 'true' && (needs.test-backend-shard.result == 'success')
+        working-directory: ./backend
+        run: |
+          for shard in ../coverage/backend-coverage-*; do cp "$shard/.coverage" ".coverage.${shard##*-}"; done
+          pipx run coverage==7.17.0 combine
+          pipx run coverage==7.17.0 report --skip-covered --skip-empty | tail -n 3
+          pipx run coverage==7.17.0 xml
+      - name: Ensure 100% coverage for router files
+        if: steps.affected.outputs.run == 'true' && (needs.test-backend-shard.result == 'success')
+        working-directory: ./scripts
+        run: ./check_coverage.sh
+
   test-frontend:
     name: Run frontend tests
     runs-on: ubuntu-latest
@@ -339,86 +440,3 @@ jobs:
           exit 1
       - name: All shards passed
         run: echo "Every frontend test shard passed, and the frontend builds."
-
-  lint-golang:
-    name: Run Go linters
-    permissions:
-      contents: read  # for actions/checkout to fetch code
-      pull-requests: read  # for golangci/golangci-lint-action to fetch pull requests
-    needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.go != 'false' && (github.actor != 'dependabot[bot]' || contains(github.head_ref, 'dependabot/go_modules')) }}
-    runs-on: ubuntu-22.04
-    timeout-minutes: 15
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Set up Go
-        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with:
-          go-version-file: cli/golang/go.mod
-          cache-dependency-path: cli/golang/go.sum
-      - name: Run golangci-lint
-        uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
-        with:
-          args: --timeout 15m0s
-          working-directory: cli/golang
-
-  validate-helm:
-    name: Validate Helm chart
-    runs-on: ubuntu-latest
-    needs: [changes]
-    if: ${{ !cancelled() && needs.changes.outputs.helm != 'false' }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Install Task
-        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
-      - name: Validate Helm chart
-        run: task test:helm
-
-  # prek, not pre-commit: the same hooks, with their environments cached between runs
-  # and the independent ones side by side (priority in .pre-commit-config.yaml). On a
-  # PR, only on the files it changes, as a commit's hooks would run.
-  pre-commit:
-    name: Run pre-commit hooks
-    runs-on: ubuntu-latest
-    steps:
-    - name: Checkout
-      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      with:
-        fetch-depth: 0
-    - name: Install Poetry
-      uses: ./.github/actions/install-poetry
-    - name: Setup Python
-      id: python
-      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-      with:
-        python-version-file: 'backend/.python-version'
-    - name: Setup Node.js
-      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-      with:
-        node-version-file: 'frontend/package.json'
-    - name: Restore node_modules
-      id: node-modules
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: frontend/node_modules
-        key: node-modules-${{ runner.os }}-${{ hashFiles('frontend/package.json', 'frontend/package-lock.json', 'frontend/patches/**') }}
-    - name: Install Task
-      uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
-    - name: Restore the backend's virtualenv
-      id: venv
-      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: backend/.venv
-        key: backend-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('backend/.python-version', 'backend/pyproject.toml', 'backend/poetry.lock', 'plugins/pyproject.toml') }}
-    - name: Install Python dependencies
-      if: steps.venv.outputs.cache-hit != 'true'
-      run: task setup:backend
-    - name: Install npm dependencies
-      if: steps.node-modules.outputs.cache-hit != 'true'
-      run: task setup:frontend
-    - name: Run prek
-      uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
-      with:
-        extra-args: --from-ref origin/${{ github.base_ref }} --to-ref HEAD

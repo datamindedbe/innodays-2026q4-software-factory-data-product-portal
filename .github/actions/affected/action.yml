@@ -1,0 +1,32 @@
+name: Whether the PR touches an area
+description: >-
+  Answers run=true when the PR changes a file in the area, or CI itself, so a job can
+  skip its work otherwise and still report success to its required check. A push, a
+  PR of 3000 files or more (the API lists no more), or a failure to list the files
+  answers true.
+inputs:
+  paths:
+    description: An extended regex that a path in the area matches.
+    required: true
+outputs:
+  run:
+    description: "'true' when the job should do its work, else 'false'."
+    value: ${{ steps.check.outputs.run }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+        AREA: ${{ inputs.paths }}
+      run: |
+        run=true
+        if [ -n "$PR" ] && files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename') \
+          && [ "$(printf '%s\n' "$files" | grep -c .)" -lt 3000 ] \
+          && ! printf '%s\n' "$files" | grep -qE '^(\.github/|Taskfile\.yml$)' \
+          && ! printf '%s\n' "$files" | grep -qE "$AREA"; then
+          run=false
+        fi
+        echo "run=$run" | tee -a "$GITHUB_OUTPUT"
