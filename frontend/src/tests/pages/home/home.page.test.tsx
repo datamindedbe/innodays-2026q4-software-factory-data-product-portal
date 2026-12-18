@@ -27,3 +27,14 @@ describe('Home', () => {
         expect(scss).toMatch(/font-family: globals\.\$font-family-comic;/);
     });
 });
+
+describe('Home mascot', () => {
+    it('renders the mascot', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
+    });
+});
