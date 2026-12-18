@@ -5,7 +5,7 @@ const { getDesignToken } = theme;
 
 const token = getDesignToken();
 
-const siderBg = '#E01E1E';
+const siderBg = '#00C853';
 const colorPrimary = '#543EDC';
 const primaryTint = (alpha: number) =>
     new FastColor(colorPrimary).setA(alpha).onBackground(token.colorBgContainer).toHexString();
@@ -43,6 +43,11 @@ const datamindedThemeConfig: ThemeConfig = {
         },
         Menu: {
             darkItemBg: siderBg,
+            darkItemColor: '#000',
+            darkItemHoverColor: '#000',
+            darkItemSelectedColor: '#000',
+            darkItemSelectedBg: 'rgba(0, 0, 0, 0.15)',
+            darkItemHoverBg: 'rgba(0, 0, 0, 0.08)',
             itemBorderRadius: 10,
             darkPopupBg: siderBg,
             subMenuItemBorderRadius: 10,

@@ -160,7 +160,7 @@ export function HomeNotifications() {
                     )}
                     {announcements.length > 0 && (
                         <Section
-                            title={t('Announcements ({{count}})', { count: announcements.length })}
+                            title={t('📣 Announcements ({{count}})', { count: announcements.length })}
                             extra={
                                 <Button
                                     type="link"
