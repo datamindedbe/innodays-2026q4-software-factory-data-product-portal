@@ -10,7 +10,7 @@ describe('Home mascot styles', () => {
     });
 
     it('keeps the wander path on screen', () => {
-        expect(scss).toMatch(/left:\s*calc\(\(100% - 12rem\) \* 0\.85\)/);
+        expect(scss).toMatch(/left:\s*calc\(\(100% - 16rem\) \* 0\.85\)/);
     });
 
     it('scales the hop height', () => {
@@ -19,5 +19,9 @@ describe('Home mascot styles', () => {
 
     it('stays non-interactive', () => {
         expect(scss).toMatch(/pointer-events:\s*none/);
+    });
+
+    it('bounces the paperclip out of phase with the mascot', () => {
+        expect(scss).toMatch(/\.clip\s*{[^}]*animation:\s*bounce 1.1s/s);
     });
 });
