@@ -24,7 +24,7 @@ describe('HomeNotifications', () => {
         renderBlock();
 
         const requests = await screen.findByText('⏳ Waiting for your decision (1)');
-        const announcements = screen.getByText('📣 Announcements (1)');
+        const announcements = screen.getByText('Announcements (1)');
         expect(requests.compareDocumentPosition(announcements) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(screen.getByText(/requests the role role for Marketing Attribution/)).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /View all/ })).toHaveAttribute('href', '/studio?tab=pending-requests');
@@ -43,7 +43,7 @@ describe('HomeNotifications', () => {
         expect(await screen.findAllByRole('button', { name: /Review/ })).toHaveLength(7);
         expect(screen.getByText('⏳ Waiting for your decision (7)')).toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: 'Acknowledge' })).toHaveLength(7);
-        expect(screen.getByText('📣 Announcements (7)')).toBeInTheDocument();
+        expect(screen.getByText('Announcements (7)')).toBeInTheDocument();
     });
 
     it('still shows announcements when requests fail to load', async () => {
