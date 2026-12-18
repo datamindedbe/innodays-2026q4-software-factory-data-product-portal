@@ -19,3 +19,14 @@ describe('Home', () => {
         expect(screen.getByRole('button', { name: /Browse Marketplace/ })).toBeInTheDocument();
     });
 });
+
+describe('Home mascot', () => {
+    it('renders the mascot', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
+    });
+});
