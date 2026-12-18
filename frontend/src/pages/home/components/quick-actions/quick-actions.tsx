@@ -3,6 +3,7 @@ import { Button, Card, Col, Row, Typography } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { AlternateBold } from '@/components/alternate-bold/alternate-bold.tsx';
 import { ApplicationPaths } from '@/types/navigation.ts';
 import styles from './quick-actions.module.scss';
 
@@ -51,9 +52,11 @@ export function QuickActions() {
         <>
             <div style={{ marginBottom: 24 }}>
                 <Title level={3} style={{ margin: 0, marginBottom: 4 }}>
-                    {t('🤔 What would you like to do today?')}
+                    <AlternateBold text={t('🤔 What would you like to do today?')} />
                 </Title>
-                <Text type="secondary">{t('🎯 Select your goal to get started')}</Text>
+                <Text type="secondary">
+                    <AlternateBold text={t('🎯 Select your goal to get started')} />
+                </Text>
             </div>
 
             <Row gutter={[24, 24]}>
@@ -64,11 +67,11 @@ export function QuickActions() {
                                 <div className={`${styles.icon} ${styles[action.color]}`}>{action.icon}</div>
 
                                 <Title level={5} style={{ margin: 0, marginBottom: 4 }}>
-                                    {action.title}
+                                    <AlternateBold text={action.title} />
                                 </Title>
 
                                 <Paragraph className={styles.subText} style={{ marginBottom: 24 }}>
-                                    {action.description}
+                                    <AlternateBold text={action.description} />
                                 </Paragraph>
                             </div>
 
@@ -80,7 +83,7 @@ export function QuickActions() {
                                 onClick={() => navigate(action.primaryAction.route)}
                                 className={`${styles.button} ${styles[action.color]}`}
                             >
-                                {action.primaryAction.label}
+                                <AlternateBold text={action.primaryAction.label} />
                             </Button>
                         </Card>
                     </Col>
