@@ -131,6 +131,7 @@ export const Sidebar = () => {
                                 styles.sidebarContent,
                                 styles.iconWrapper,
                                 styles.blackIcon,
+                                styles.animatedIcon,
                             ])}
                         />
                         <Flex vertical className={styles.sidebarContent}>

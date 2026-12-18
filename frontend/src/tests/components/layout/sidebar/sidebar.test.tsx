@@ -12,4 +12,13 @@ describe('Sidebar', () => {
         const icon = document.querySelector('.anticon:not([aria-label])') as HTMLElement;
         expect(icon.className).toMatch(/blackIcon/);
     });
+
+    it('animates the portal icon', async () => {
+        const router = createMemoryRouter([{ path: '*', element: <Sidebar /> }]);
+        renderWithProviders(<RouterProvider router={router} />);
+
+        await screen.findByText('Home');
+        const icon = document.querySelector('.anticon:not([aria-label])') as HTMLElement;
+        expect(icon.className).toMatch(/animatedIcon/);
+    });
 });
