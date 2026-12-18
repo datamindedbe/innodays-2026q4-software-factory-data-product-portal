@@ -594,6 +594,15 @@ class TestValidateNewEnvironmentConfiguration:
             }
         ]
 
+    def test_validate_new_technical_asset_environment_configuration__rejects_custom_mapping_when_disabled(
+        self, client, member, data_product, monkeypatch
+    ):
+        monkeypatch.setattr(settings, "CUSTOM_TECHNICAL_MAPPING_ENABLED", False)
+
+        response = validate_new_values(client, data_product, {})
+
+        assert response.status_code == 400, response.text
+
     def test_validate_new_technical_asset_environment_configuration__requires_create_permission(
         self, client, data_product
     ):

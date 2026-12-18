@@ -52,6 +52,8 @@ This option allows you to override the default provisioning and specify your own
 
 **Important:** Custom mapping typically requires **explicit approval from a platform owner** before the Technical Asset can be provisioned. This additional review step ensures that custom configurations align with platform policies and don't conflict with existing resources.
 
+An admin can disable Custom mapping for the whole instance by setting the `CUSTOM_TECHNICAL_MAPPING_ENABLED` environment variable to `false`. New Technical Assets then always use Default mapping and the API rejects Custom. Existing Technical Assets keep their mapping.
+
 **Recommendation:** Start with default mapping unless you have a specific requirement for custom configuration.
 
 ## Access modes

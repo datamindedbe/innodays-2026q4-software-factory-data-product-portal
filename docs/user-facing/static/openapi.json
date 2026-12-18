@@ -6235,6 +6235,27 @@
         }
       }
     },
+    "/api/v2/configuration/platforms/custom_technical_mapping/enabled": {
+      "get": {
+        "tags": [
+          "Configuration - Platforms"
+        ],
+        "summary": "Is Custom Technical Mapping Enabled",
+        "operationId": "is_custom_technical_mapping_enabled",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomTechnicalMappingEnabledResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/configuration/platforms/{id}/services/{service_id}": {
       "get": {
         "tags": [
@@ -13058,6 +13079,19 @@
         ],
         "title": "CreateTechnicalAssetResponse"
       },
+      "CustomTechnicalMappingEnabledResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "CustomTechnicalMappingEnabledResponse"
+      },
       "DataProduct": {
         "properties": {
           "id": {
@@ -13541,6 +13575,14 @@
             "const": "DataProductRoleAssignment",
             "title": "Request Type",
             "default": "DataProductRoleAssignment"
+          },
+          "approvers": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "Approvers",
+            "default": []
           }
         },
         "type": "object",
@@ -17358,6 +17400,14 @@
           },
           "input_port": {
             "$ref": "#/components/schemas/UserInputPort"
+          },
+          "approvers": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "Approvers",
+            "default": []
           }
         },
         "type": "object",
@@ -20737,6 +20787,14 @@
             "const": "TechnicalAssetOutputPort",
             "title": "Request Type",
             "default": "TechnicalAssetOutputPort"
+          },
+          "approvers": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "Approvers",
+            "default": []
           }
         },
         "type": "object",

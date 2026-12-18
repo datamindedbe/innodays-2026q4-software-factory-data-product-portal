@@ -2,6 +2,7 @@ import json
 
 import pytest
 
+from app.settings import settings
 from tests.factories import (
     PlatformFactory,
     PlatformServiceConfigFactory,
@@ -13,6 +14,15 @@ ENDPOINT = "/api/v2/configuration/platforms"
 
 class TestPlatformsRouter:
     invalid_id = "00000000-0000-0000-0000-000000000000"
+
+    @pytest.mark.parametrize("enabled", [True, False])
+    def test_is_custom_technical_mapping_enabled(self, client, monkeypatch, enabled):
+        monkeypatch.setattr(settings, "CUSTOM_TECHNICAL_MAPPING_ENABLED", enabled)
+
+        response = client.get(f"{ENDPOINT}/custom_technical_mapping/enabled")
+
+        assert response.status_code == 200
+        assert response.json() == {"enabled": enabled}
 
     def test_get_all_platforms(self, session, client):
         platform = PlatformFactory()

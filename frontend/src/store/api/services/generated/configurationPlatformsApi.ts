@@ -1,6 +1,14 @@
 import { api } from "@/store/api/services/generated/configurationEnvironmentsApi";
 const injectedRtkApi = api.injectEndpoints({
   endpoints: (build) => ({
+    isCustomTechnicalMappingEnabled: build.query<
+      IsCustomTechnicalMappingEnabledApiResponse,
+      IsCustomTechnicalMappingEnabledApiArg
+    >({
+      query: () => ({
+        url: `/api/v2/configuration/platforms/custom_technical_mapping/enabled`,
+      }),
+    }),
     getPlatformServiceConfig: build.query<
       GetPlatformServiceConfigApiResponse,
       GetPlatformServiceConfigApiArg
@@ -41,6 +49,9 @@ const injectedRtkApi = api.injectEndpoints({
   overrideExisting: false,
 });
 export { injectedRtkApi as api };
+export type IsCustomTechnicalMappingEnabledApiResponse =
+  /** status 200 Successful Response */ CustomTechnicalMappingEnabledResponse;
+export type IsCustomTechnicalMappingEnabledApiArg = void;
 export type GetPlatformServiceConfigApiResponse =
   /** status 200 Successful Response */ PlatformServiceConfiguration;
 export type GetPlatformServiceConfigApiArg = {
@@ -59,6 +70,9 @@ export type GetAllPlatformsApiArg = void;
 export type GetPlatformServicesApiResponse =
   /** status 200 Successful Response */ GetPlatformServicesResponse;
 export type GetPlatformServicesApiArg = string;
+export type CustomTechnicalMappingEnabledResponse = {
+  enabled: boolean;
+};
 export type Platform = {
   id: string;
   name: string;
@@ -96,6 +110,8 @@ export type GetPlatformServicesResponse = {
   platform_services: PlatformService[];
 };
 export const {
+  useIsCustomTechnicalMappingEnabledQuery,
+  useLazyIsCustomTechnicalMappingEnabledQuery,
   useGetPlatformServiceConfigQuery,
   useLazyGetPlatformServiceConfigQuery,
   useGetSinglePlatformServiceConfigurationQuery,

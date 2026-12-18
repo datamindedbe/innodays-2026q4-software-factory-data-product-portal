@@ -9,3 +9,7 @@ class Platform(IdNameSchema):
 
 class GetAllPlatformsResponse(ORMModel):
     platforms: Sequence[Platform]
+
+
+class CustomTechnicalMappingEnabledResponse(ORMModel):
+    enabled: bool
