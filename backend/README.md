@@ -1,4 +1,5 @@
 [![FastAPI][FastAPI]][FastAPI-url]
+<!-- CI cache probe -->
 [![Python][Python]][Python-url]
 [![Postgres][Postgres]][Postgres-url]
 [![Docker][Docker]][Docker-url]
