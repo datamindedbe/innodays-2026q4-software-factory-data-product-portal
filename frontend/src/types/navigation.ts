@@ -27,6 +27,7 @@ export enum ApplicationPaths {
     Logout = '/logout',
     Settings = '/settings',
     People = '/people',
+    Game = '/game',
 }
 
 export function createDataProductIdPath(

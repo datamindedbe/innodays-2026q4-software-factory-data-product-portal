@@ -6,6 +6,7 @@ import {
     SettingOutlined,
     ShopOutlined,
     TeamOutlined,
+    TrophyOutlined,
 } from '@ant-design/icons';
 import { Flex, Layout, Menu, type MenuProps, Space } from 'antd';
 import clsx from 'clsx';
@@ -32,6 +33,7 @@ const MENU_KEYS: string[] = [
     ApplicationPaths.Marketplace,
     ApplicationPaths.Explorer,
     ApplicationPaths.People,
+    ApplicationPaths.Game,
     ApplicationPaths.Documentation,
     'Settings',
 ];
@@ -116,6 +118,11 @@ export const Sidebar = () => {
             label: <Link to={ApplicationPaths.People}>{t('People')}</Link>,
             icon: <TeamOutlined />,
             key: ApplicationPaths.People,
+        },
+        {
+            label: <Link to={ApplicationPaths.Game}>{t('Game')}</Link>,
+            icon: <TrophyOutlined />,
+            key: ApplicationPaths.Game,
         },
         {
             label: (

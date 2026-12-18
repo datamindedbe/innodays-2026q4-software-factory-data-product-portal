@@ -12,6 +12,7 @@ import { ErrorRootElement } from '@/pages/error/error-root-element.page.tsx';
 import { ExplorationPage } from '@/pages/exploration/exploration.page.tsx';
 import { ExplorationEdit } from '@/pages/exploration-edit/exploration-edit.page.tsx';
 import { ExplorerPage } from '@/pages/explorer/explorer.page.tsx';
+import { Game } from '@/pages/game/game.page.tsx';
 import { Home } from '@/pages/home/home.page.tsx';
 import { Marketplace } from '@/pages/marketplace/marketplace.page.tsx';
 import { OutputPort } from '@/pages/output-port/output-port.page.tsx';
@@ -137,6 +138,10 @@ const router = createBrowserRouter([
                     {
                         path: ApplicationPaths.People,
                         element: <PeoplePage />,
+                    },
+                    {
+                        path: ApplicationPaths.Game,
+                        element: <Game />,
                     },
                     {
                         path: ApplicationPaths.Explorer,
