@@ -1,0 +1,33 @@
+@keyframes sway {
+    0%,
+    100% {
+        translate: 0 -4px;
+    }
+    50% {
+        translate: 0 4px;
+    }
+}
+
+.banner {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+}
+
+.svg {
+    width: 100%;
+    max-width: 37.5rem;
+    height: auto;
+    overflow: visible;
+}
+
+.text {
+    stroke-width: 2px;
+    paint-order: stroke fill;
+    stroke-linejoin: round;
+    filter: drop-shadow(4px 5px 0 rgb(0 0 0 / 45%));
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: sway 2s ease-in-out infinite;
+    }
+}
