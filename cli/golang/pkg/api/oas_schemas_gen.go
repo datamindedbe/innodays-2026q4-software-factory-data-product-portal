@@ -2012,6 +2012,21 @@ func (s *CreateTechnicalAssetResponse) SetID(val uuid.UUID) {
 
 func (*CreateTechnicalAssetResponse) createTechnicalAssetRes() {}
 
+// Ref: #/components/schemas/CustomTechnicalMappingEnabledResponse
+type CustomTechnicalMappingEnabledResponse struct {
+	Enabled bool `json:"enabled"`
+}
+
+// GetEnabled returns the value of Enabled.
+func (s *CustomTechnicalMappingEnabledResponse) GetEnabled() bool {
+	return s.Enabled
+}
+
+// SetEnabled sets the value of Enabled.
+func (s *CustomTechnicalMappingEnabledResponse) SetEnabled(val bool) {
+	s.Enabled = val
+}
+
 // Ref: #/components/schemas/DataProduct
 type DataProduct struct {
 	ID          uuid.UUID                 `json:"id"`

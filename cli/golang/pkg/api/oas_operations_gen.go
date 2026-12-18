@@ -121,6 +121,7 @@ const (
 	GrantOutputPortAccessOperation                             OperationName = "GrantOutputPortAccess"
 	IngestOutputPortContractOperation                          OperationName = "IngestOutputPortContract"
 	IngestOutputPortContractYamlOperation                      OperationName = "IngestOutputPortContractYaml"
+	IsCustomTechnicalMappingEnabledOperation                   OperationName = "IsCustomTechnicalMappingEnabled"
 	IsTimeBoundAccessEnabledOperation                          OperationName = "IsTimeBoundAccessEnabled"
 	LinkOutputPortToTechnicalAssetOperation                    OperationName = "LinkOutputPortToTechnicalAsset"
 	ListDataProductRoleAssignmentsOperation                    OperationName = "ListDataProductRoleAssignments"
