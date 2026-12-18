@@ -1,0 +1,29 @@
+@keyframes fall {
+    from {
+        translate: 0 -2rem;
+    }
+    to {
+        translate: 3rem 100vh;
+    }
+}
+
+.snowfall {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+
+    @media (prefers-reduced-motion: reduce) {
+        display: none;
+    }
+}
+
+.flake {
+    position: absolute;
+    top: 0;
+    border-radius: 50%;
+    background: var(--ant-color-white);
+    opacity: 0.8;
+    animation: fall linear infinite;
+}
