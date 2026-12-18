@@ -7,6 +7,7 @@ import { useAuth } from 'react-oidc-context';
 import { useSelector } from 'react-redux';
 
 import { CartButton } from '@/components/cart/cart-button.component.tsx';
+import { LanguageSwitcher } from '@/components/layout/navbar/language-switcher/language-switcher.component.tsx';
 import { Notifications } from '@/components/notifications/notifications';
 import { UserAvatar } from '@/components/user-avatar/user-avatar.component';
 import { AppConfig } from '@/config/app-config.ts';
@@ -95,6 +96,7 @@ export function UserMenu() {
 
     return (
         <Flex gap="medium" align="center">
+            <LanguageSwitcher />
             <Notifications />
             <CartButton />
             <DownloadCLIButton />
