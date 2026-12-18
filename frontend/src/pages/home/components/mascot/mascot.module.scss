@@ -4,25 +4,25 @@
         translate: 0 0;
     }
     50% {
-        translate: 0 -4rem;
+        translate: 0 -8rem;
     }
 }
 
 @keyframes wander {
     0% {
-        left: 5%;
+        left: calc((100% - 12rem) * 0.05);
     }
     25% {
-        left: 70%;
+        left: calc((100% - 12rem) * 0.7);
     }
     50% {
-        left: 35%;
+        left: calc((100% - 12rem) * 0.35);
     }
     75% {
-        left: 85%;
+        left: calc((100% - 12rem) * 0.85);
     }
     100% {
-        left: 5%;
+        left: calc((100% - 12rem) * 0.05);
     }
 }
 
@@ -30,7 +30,7 @@
     pointer-events: none;
     position: fixed;
     bottom: 1rem;
-    left: 5%;
+    left: calc((100% - 12rem) * 0.05);
     z-index: 1;
 
     @media (prefers-reduced-motion: no-preference) {
@@ -41,5 +41,10 @@
 .hopper {
     @media (prefers-reduced-motion: no-preference) {
         animation: hop 0.8s ease-in-out infinite;
+    }
+
+    svg {
+        width: 12rem;
+        height: 12rem;
     }
 }
