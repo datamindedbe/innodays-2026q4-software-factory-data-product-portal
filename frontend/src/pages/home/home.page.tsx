@@ -1,5 +1,6 @@
-import { Col, Row } from 'antd';
+import { Col, Row, Typography } from 'antd';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSelector } from 'react-redux';
 import { useBreadcrumbs } from '@/components/layout/navbar/breadcrumbs/breadcrumb.context.tsx';
 import { HomeNotifications } from '@/pages/home/components/home-notifications/home-notifications.tsx';
@@ -13,6 +14,7 @@ import styles from './home.module.scss';
 const homeBackground = pickHomeBackground();
 
 export function Home() {
+    const { t } = useTranslation();
     const currentUser = useSelector(selectCurrentUser);
     const { setBreadcrumbs } = useBreadcrumbs();
     useEffect(() => {
@@ -25,6 +27,7 @@ export function Home() {
         <div className={styles.container} style={{ backgroundColor: homeBackground }}>
             <HomeNotifications />
             <InnovationBanner />
+            <Typography.Title level={3}>{t('🎄 Merry Christmas and happy data sharing!')}</Typography.Title>
             <Mascot />
             <Row gutter={[48, 48]}>
                 <Col span={24}>

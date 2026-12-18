@@ -2,6 +2,7 @@ import { theme } from 'antd';
 import { useTranslation } from 'react-i18next';
 import MascotImage from '@/assets/branding/mascot.svg?react';
 import PaperclipImage from '@/assets/branding/paperclip.svg?react';
+import SantaHatImage from '@/assets/branding/santa-hat.svg?react';
 import styles from './mascot.module.scss';
 
 export function Mascot() {
@@ -12,6 +13,9 @@ export function Mascot() {
         <div className={styles.mascot} style={{ color: token.colorPrimary }}>
             <div className={styles.hopper}>
                 <MascotImage role="img" aria-label={t('Dataminded mascot jumping around')} />
+                <div className={styles.hat}>
+                    <SantaHatImage role="img" aria-label={t('Santa hat')} />
+                </div>
             </div>
             <div className={styles.clip}>
                 <PaperclipImage role="img" aria-label={t('Paperclip companion bouncing around')} />
