@@ -14,7 +14,10 @@ import { ResourceNameFormItem } from '@/components/resource-name/resource-name-f
 import { TechnicalAssetPlatformTile } from '@/components/technical-assets/technical-asset-platform-tile/technical-asset-platform-tile.component';
 import { MAX_DESCRIPTION_INPUT_LENGTH } from '@/constants/form.constants';
 import { useGetAccessModesQuery } from '@/store/api/services/generated/configurationAccessModesApi.ts';
-import { useGetAllPlatformServiceConfigurationsQuery } from '@/store/api/services/generated/configurationPlatformsApi.ts';
+import {
+    useGetAllPlatformServiceConfigurationsQuery,
+    useIsCustomTechnicalMappingEnabledQuery,
+} from '@/store/api/services/generated/configurationPlatformsApi.ts';
 import { useGetTagsQuery } from '@/store/api/services/generated/configurationTagsApi.ts';
 import { useGetDataProductQuery } from '@/store/api/services/generated/dataProductsApi.ts';
 import {
@@ -71,6 +74,9 @@ export function TechnicalAssetForm({ mode, dataProductId, onCreated, onCancel, d
         useGetAccessModesQuery();
     const { data: { platform_service_configurations: platformConfig = [] } = {}, isLoading: platformsLoading } =
         useGetAllPlatformServiceConfigurationsQuery();
+
+    const { data: customTechnicalMappingStatus } = useIsCustomTechnicalMappingEnabledQuery();
+    const isCustomTechnicalMappingEnabled = customTechnicalMappingStatus?.enabled ?? true;
 
     const [createTechnicalAsset, { isLoading: isCreating }] = useCreateTechnicalAssetMutation();
 
@@ -477,17 +483,19 @@ export function TechnicalAssetForm({ mode, dataProductId, onCreated, onCancel, d
                         showSearch={{ filterOption: selectFilterOptionByLabel }}
                     />
                 </Form.Item>
-                <Form.Item<TechnicalAssetsCreateForm>
-                    name="technical_mapping"
-                    label={t('Technical Mapping')}
-                    required
-                    tooltip={t(
-                        'Default mapping applies the platform’s standards to your asset. Choose Custom if your asset exists outside these standards and requires explicit configuration, which may be subject to manual approval before activation.',
-                    )}
-                    initialValue={TechnicalMapping.Default}
-                >
-                    <Select allowClear={false} options={options} />
-                </Form.Item>
+                {isCustomTechnicalMappingEnabled && (
+                    <Form.Item<TechnicalAssetsCreateForm>
+                        name="technical_mapping"
+                        label={t('Technical Mapping')}
+                        required
+                        tooltip={t(
+                            'Default mapping applies the platform’s standards to your asset. Choose Custom if your asset exists outside these standards and requires explicit configuration, which may be subject to manual approval before activation.',
+                        )}
+                        initialValue={TechnicalMapping.Default}
+                    >
+                        <Select allowClear={false} options={options} />
+                    </Form.Item>
+                )}
 
                 <Form.Item name="platform_id" label={t('Technical Asset Type')}>
                     <Radio.Group>

@@ -14,6 +14,7 @@ from app.core.authz import Action, Authorization
 from app.data_products.output_port_technical_assets_link.model import (
     TechnicalAssetOutputPortAssociation as TechnicalAssetOutputPortAssociationModel,
 )
+from app.data_products.output_ports.approvers import get_output_port_approvers
 from app.data_products.output_ports.model import OutputPort
 from app.data_products.output_ports.model import OutputPort as OutputPortModel
 from app.data_products.service import DataProductService
@@ -24,6 +25,7 @@ from app.data_products.technical_assets.service import ensure_technical_asset_sh
 from app.database.database import SKIP_DATA_PRODUCT_VISIBILITY_FILTER, UNFILTERED
 from app.database.visibility import acting_as, member_of
 from app.users.model import User as UserModel
+from app.users.schema import User
 from app.users.schema_response import (
     TechnicalAssetOutputPortRequest,
 )
@@ -139,10 +141,21 @@ class TechnicalAssetOutputPortService:
 
         requested_associations = self.db.scalars(query).unique().all()
 
-        return [
+        requests = [
             TechnicalAssetOutputPortRequest.model_validate(a)
             for a in requested_associations
         ]
+        for request, association in zip(requests, requested_associations, strict=False):
+            if association.status == DecisionStatus.PENDING:
+                request.approvers = [
+                    User.model_validate(u)
+                    for u in get_output_port_approvers(
+                        self.db,
+                        association.output_port,
+                        Action.OUTPUT_PORT__APPROVE_TECHNICAL_ASSET_LINK_REQUEST,
+                    )
+                ]
+        return requests
 
     def get_user_pending_actions(
         self, user: UserModel

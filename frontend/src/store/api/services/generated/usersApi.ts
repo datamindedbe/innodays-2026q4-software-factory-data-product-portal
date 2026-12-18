@@ -198,6 +198,7 @@ export type AuthorizationAction =
   | 314
   | 315
   | 316
+  | 317
   | 401
   | 402
   | 403
@@ -388,6 +389,7 @@ export type InputPortRequest = {
   access_mode?: AccessMode | null;
   request_type?: "InputPort";
   input_port: UserInputPort;
+  approvers?: User[];
 };
 export type TechnicalAssetStatus = "pending" | "active" | "archived";
 export type TechnicalMapping = "default" | "custom";
@@ -421,6 +423,7 @@ export type TechnicalAssetOutputPortRequest = {
   denied_by: User | null;
   approved_by: User | null;
   request_type?: "TechnicalAssetOutputPort";
+  approvers?: User[];
 };
 export type AbstractDataProductStatus =
   "pending" | "active" | "archived" | "deleting";
@@ -457,6 +460,7 @@ export type DataProductRoleAssignmentRequest = {
   decided_on: string | null;
   decided_by: User | null;
   request_type?: "DataProductRoleAssignment";
+  approvers?: User[];
 };
 export type MyRequestsResponse = {
   my_requests: (

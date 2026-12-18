@@ -18,6 +18,7 @@ from app.data_products.output_ports.input_ports.schema import InputPortRequestBa
 from app.data_products.output_ports.schema import OutputPort
 from app.shared.schema import ApiDateTime, ORMModel
 from app.users.enums import RequestTypes
+from app.users.schema import User
 
 
 class BaseUserGet(ORMModel):
@@ -50,12 +51,14 @@ class TechnicalAssetOutputPortRequest(TechnicalAssetOutputPortAssociationsGet):
     request_type: Literal[RequestTypes.TechnicalAssetOutputPort] = (
         RequestTypes.TechnicalAssetOutputPort
     )
+    approvers: Sequence[User] = []
 
 
 class DataProductRoleAssignmentRequest(DataProductRoleAssignmentResponse):
     request_type: Literal[RequestTypes.DataProductRoleAssignment] = (
         RequestTypes.DataProductRoleAssignment
     )
+    approvers: Sequence[User] = []
 
 
 class UserInputPort(ORMModel):
@@ -71,6 +74,7 @@ class UserInputPort(ORMModel):
 class InputPortRequest(InputPortRequestBase):
     request_type: Literal[RequestTypes.InputPort] = RequestTypes.InputPort
     input_port: UserInputPort
+    approvers: Sequence[User] = []
 
 
 Request = Union[

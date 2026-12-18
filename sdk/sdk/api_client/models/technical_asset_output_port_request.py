@@ -43,6 +43,7 @@ class TechnicalAssetOutputPortRequest:
         denied_by (None | User):
         approved_by (None | User):
         request_type (Literal['TechnicalAssetOutputPort'] | Unset):  Default: 'TechnicalAssetOutputPort'.
+        approvers (list[User] | Unset):
     """
 
     id: UUID
@@ -60,6 +61,7 @@ class TechnicalAssetOutputPortRequest:
     request_type: Literal["TechnicalAssetOutputPort"] | Unset = (
         "TechnicalAssetOutputPort"
     )
+    approvers: list[User] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -107,6 +109,13 @@ class TechnicalAssetOutputPortRequest:
 
         request_type = self.request_type
 
+        approvers: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.approvers, Unset):
+            approvers = []
+            for approvers_item_data in self.approvers:
+                approvers_item = approvers_item_data.to_dict()
+                approvers.append(approvers_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -127,6 +136,8 @@ class TechnicalAssetOutputPortRequest:
         )
         if request_type is not UNSET:
             field_dict["request_type"] = request_type
+        if approvers is not UNSET:
+            field_dict["approvers"] = approvers
 
         return field_dict
 
@@ -223,6 +234,15 @@ class TechnicalAssetOutputPortRequest:
                 f"request_type must match const 'TechnicalAssetOutputPort', got '{request_type}'"
             )
 
+        _approvers = d.pop("approvers", UNSET)
+        approvers: list[User] | Unset = UNSET
+        if _approvers is not UNSET:
+            approvers = []
+            for approvers_item_data in _approvers:
+                approvers_item = User.from_dict(approvers_item_data)
+
+                approvers.append(approvers_item)
+
         technical_asset_output_port_request = cls(
             id=id,
             output_port_id=output_port_id,
@@ -237,6 +257,7 @@ class TechnicalAssetOutputPortRequest:
             denied_by=denied_by,
             approved_by=approved_by,
             request_type=request_type,
+            approvers=approvers,
         )
 
         technical_asset_output_port_request.additional_properties = d

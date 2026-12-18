@@ -43,6 +43,7 @@ class DataProductRoleAssignmentRequest:
         decided_on (datetime.datetime | None):
         decided_by (None | User):
         request_type (Literal['DataProductRoleAssignment'] | Unset):  Default: 'DataProductRoleAssignment'.
+        approvers (list[User] | Unset):
     """
 
     id: UUID
@@ -57,6 +58,7 @@ class DataProductRoleAssignmentRequest:
     request_type: Literal["DataProductRoleAssignment"] | Unset = (
         "DataProductRoleAssignment"
     )
+    approvers: list[User] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -111,6 +113,13 @@ class DataProductRoleAssignmentRequest:
 
         request_type = self.request_type
 
+        approvers: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.approvers, Unset):
+            approvers = []
+            for approvers_item_data in self.approvers:
+                approvers_item = approvers_item_data.to_dict()
+                approvers.append(approvers_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -128,6 +137,8 @@ class DataProductRoleAssignmentRequest:
         )
         if request_type is not UNSET:
             field_dict["request_type"] = request_type
+        if approvers is not UNSET:
+            field_dict["approvers"] = approvers
 
         return field_dict
 
@@ -259,6 +270,15 @@ class DataProductRoleAssignmentRequest:
                 f"request_type must match const 'DataProductRoleAssignment', got '{request_type}'"
             )
 
+        _approvers = d.pop("approvers", UNSET)
+        approvers: list[User] | Unset = UNSET
+        if _approvers is not UNSET:
+            approvers = []
+            for approvers_item_data in _approvers:
+                approvers_item = User.from_dict(approvers_item_data)
+
+                approvers.append(approvers_item)
+
         data_product_role_assignment_request = cls(
             id=id,
             data_product=data_product,
@@ -270,6 +290,7 @@ class DataProductRoleAssignmentRequest:
             decided_on=decided_on,
             decided_by=decided_by,
             request_type=request_type,
+            approvers=approvers,
         )
 
         data_product_role_assignment_request.additional_properties = d

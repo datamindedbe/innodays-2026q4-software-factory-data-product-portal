@@ -219,6 +219,52 @@ class TestTechnicalAssetsRouter:
         assert created_technical_asset.status_code == 200
         assert "id" in created_technical_asset.json()
 
+    def test_create_technical_asset__custom_mapping_disabled(
+        self,
+        technical_asset_payload,
+        data_product_role_assignment,
+        client: TestClient,
+        monkeypatch,
+    ):
+        monkeypatch.setattr(settings, "CUSTOM_TECHNICAL_MAPPING_ENABLED", False)
+
+        response = self.create_technical_asset(client, technical_asset_payload)
+
+        assert response.status_code == 400, response.text
+
+    def test_create_technical_asset__default_mapping_when_custom_disabled(
+        self,
+        technical_asset_payload,
+        data_product_role_assignment,
+        client: TestClient,
+        monkeypatch,
+    ):
+        monkeypatch.setattr(settings, "CUSTOM_TECHNICAL_MAPPING_ENABLED", False)
+        technical_asset_payload.pop("technical_mapping")
+
+        response = self.create_technical_asset(client, technical_asset_payload)
+
+        assert response.status_code == 200, response.text
+        assert (
+            self.get_technical_asset(
+                client, technical_asset_payload["owner_id"], response.json()["id"]
+            ).json()["technical_mapping"]
+            == "default"
+        )
+
+    def test_create_technical_asset__custom_mapping_enabled(
+        self,
+        technical_asset_payload,
+        data_product_role_assignment,
+        client: TestClient,
+        monkeypatch,
+    ):
+        monkeypatch.setattr(settings, "CUSTOM_TECHNICAL_MAPPING_ENABLED", True)
+
+        response = self.create_technical_asset(client, technical_asset_payload)
+
+        assert response.status_code == 200, response.text
+
     def test_deprecated_source_aligned(
         self, technical_asset_payload, data_product_role_assignment, client: TestClient
     ):
