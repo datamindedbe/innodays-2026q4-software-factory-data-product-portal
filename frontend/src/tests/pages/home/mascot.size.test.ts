@@ -24,4 +24,9 @@ describe('Home mascot styles', () => {
     it('bounces the paperclip out of phase with the mascot', () => {
         expect(scss).toMatch(/\.clip\s*{[^}]*animation:\s*bounce 1.1s/s);
     });
+
+    it('keeps the hat on the hopping mascot and animates only without reduced motion', () => {
+        expect(scss).toMatch(/\.hat\s*{[^}]*position:\s*absolute/s);
+        expect(scss).toMatch(/@media \(prefers-reduced-motion: no-preference\)/);
+    });
 });

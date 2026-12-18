@@ -51,6 +51,8 @@
 }
 
 .hopper {
+    position: relative;
+
     @media (prefers-reduced-motion: no-preference) {
         animation: hop 0.8s ease-in-out infinite;
     }
@@ -69,5 +71,16 @@
     svg {
         width: 4rem;
         height: 6rem;
+    }
+}
+
+.hat {
+    position: absolute;
+    top: 0;
+    left: 2.5rem;
+
+    svg {
+        width: 6rem;
+        height: 4rem;
     }
 }

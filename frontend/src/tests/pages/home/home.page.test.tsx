@@ -37,6 +37,14 @@ describe('Home mascot', () => {
 
         expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
     });
+    it('puts a Santa hat on the mascot', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByLabelText('Santa hat')).toBeInTheDocument();
+    });
     it('renders the paperclip companion', async () => {
         mockUserPendingActions([]);
         mockUserNotifications([]);
@@ -55,5 +63,16 @@ describe('Home innovation banner', () => {
         renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
 
         expect(await screen.findByText('INNOVATION')).toBeInTheDocument();
+    });
+});
+
+describe('Home Christmas greeting', () => {
+    it('renders the greeting', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByText('🎄 Merry Christmas and happy data sharing!')).toBeInTheDocument();
     });
 });
