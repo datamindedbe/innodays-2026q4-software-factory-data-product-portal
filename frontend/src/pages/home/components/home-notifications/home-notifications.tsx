@@ -129,7 +129,7 @@ export function HomeNotifications() {
                 <Row gutter={[24, 24]}>
                     {requestRows.length > 0 && (
                         <Section
-                            title={t('Waiting for your decision ({{count}})', { count: requestRows.length })}
+                            title={t('⏳ Waiting for your decision ({{count}})', { count: requestRows.length })}
                             extra={
                                 <Link
                                     to={{
@@ -160,7 +160,7 @@ export function HomeNotifications() {
                     )}
                     {announcements.length > 0 && (
                         <Section
-                            title={t('Announcements ({{count}})', { count: announcements.length })}
+                            title={t('📣 Announcements ({{count}})', { count: announcements.length })}
                             extra={
                                 <Button
                                     type="link"

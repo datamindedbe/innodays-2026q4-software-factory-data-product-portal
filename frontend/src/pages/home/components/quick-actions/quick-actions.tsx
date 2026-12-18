@@ -26,21 +26,21 @@ export function QuickActions() {
     const actions: ActionCardData[] = [
         {
             icon: <SearchOutlined />,
-            title: t('Discover Data Products'),
+            title: t('🔍 Discover Data Products'),
             description: t('Find, understand, and access data.'),
             primaryAction: { label: t('Browse Marketplace'), route: ApplicationPaths.Marketplace },
             color: 'blue',
         },
         {
             icon: <FundViewOutlined />,
-            title: t('Manage Products and Explorations'),
+            title: t('🛠️ Manage Products and Explorations'),
             description: t('Monitor and maintain your Data Products and Explorations.'),
             primaryAction: { label: t('Go to Product Studio'), route: ApplicationPaths.Studio },
             color: 'green',
         },
         {
             icon: <EnvironmentOutlined />,
-            title: t('Navigate Data Landscape'),
+            title: t('🗺️ Navigate Data Landscape'),
             description: t('Visualise your data landscape.'),
             primaryAction: { label: t('Go to Explorer'), route: ApplicationPaths.Explorer },
             color: 'orange',
@@ -51,9 +51,9 @@ export function QuickActions() {
         <>
             <div style={{ marginBottom: 24 }}>
                 <Title level={3} style={{ margin: 0, marginBottom: 4 }}>
-                    {t('What would you like to do today?')}
+                    {t('🤔 What would you like to do today?')}
                 </Title>
-                <Text type="secondary">{t('Select your goal to get started')}</Text>
+                <Text type="secondary">{t('🎯 Select your goal to get started')}</Text>
             </div>
 
             <Row gutter={[24, 24]}>
