@@ -1,4 +1,10 @@
-import { ArrowRightOutlined, EnvironmentOutlined, FundViewOutlined, SearchOutlined } from '@ant-design/icons';
+import {
+    ArrowRightOutlined,
+    DesktopOutlined,
+    EnvironmentOutlined,
+    FundViewOutlined,
+    SearchOutlined,
+} from '@ant-design/icons';
 import { Button, Card, Col, Row, Typography } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +22,7 @@ interface ActionCardData {
         label: string;
         route: string;
     };
-    color: 'blue' | 'green' | 'orange';
+    color: 'blue' | 'green' | 'orange' | 'purple';
 }
 
 export function QuickActions() {
@@ -45,6 +51,13 @@ export function QuickActions() {
             primaryAction: { label: t('Go to Explorer'), route: ApplicationPaths.Explorer },
             color: 'orange',
         },
+        {
+            icon: <DesktopOutlined />,
+            title: t('🖥️ Test Your Monitor'),
+            description: t('Check brightness, contrast, colour and HDR on your display.'),
+            primaryAction: { label: t('Open Monitor Test'), route: ApplicationPaths.MonitorTest },
+            color: 'purple',
+        },
     ];
 
     return (
@@ -58,7 +71,7 @@ export function QuickActions() {
 
             <Row gutter={[24, 24]}>
                 {actions.map((action) => (
-                    <Col xs={24} md={12} lg={8} key={action.title}>
+                    <Col xs={24} md={12} lg={6} key={action.title}>
                         <Card classNames={{ root: `${styles.card} ${styles[action.color]}`, body: styles.cardBody }}>
                             <div>
                                 <div className={`${styles.icon} ${styles[action.color]}`}>{action.icon}</div>
