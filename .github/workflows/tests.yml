@@ -84,6 +84,9 @@ jobs:
         if: matrix.shard == 1
         working-directory: ./backend
         run: poetry run pytest -c pytest.ini --cov=portal_plugins --cov-report=term ../plugins
+        env:
+          # Its own data file: the default would overwrite the backend coverage kept below.
+          COVERAGE_FILE: .coverage-plugins
       - name: Keep the coverage data
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
