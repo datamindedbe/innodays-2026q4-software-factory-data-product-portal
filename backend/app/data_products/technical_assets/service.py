@@ -44,6 +44,7 @@ from app.data_products.technical_assets.status import TechnicalAssetStatus
 from app.graph.graph import Graph
 from app.plugins.registry import plugin_registry
 from app.resource_names.validator import NamespaceValidator
+from app.settings import settings
 from app.technical_asset_configuration.base_schema import PluginContext
 from app.users.model import User as UserModel
 
@@ -65,6 +66,12 @@ TECHNICAL_ASSET_NOT_ACTIVE_ERROR = HTTPException(
 TECHNICAL_ASSET_NOT_SHAREABLE_ERROR = HTTPException(
     status_code=status.HTTP_409_CONFLICT,
     detail="Technical assets of this type are not shareable and cannot be linked to an Output Port",
+)
+
+
+CUSTOM_TECHNICAL_MAPPING_DISABLED_ERROR = HTTPException(
+    status_code=status.HTTP_400_BAD_REQUEST,
+    detail="The Custom technical mapping is disabled on this instance",
 )
 
 
@@ -190,6 +197,7 @@ class TechnicalAssetService:
     def create_technical_asset(
         self, data_product_id: UUID, technical_asset: CreateTechnicalAssetRequest
     ) -> TechnicalAssetModel:
+        self._ensure_technical_mapping_allowed(technical_asset.technical_mapping)
         self.db.execute(
             select(DataProductModel.id)
             .where(DataProductModel.id == data_product_id)
@@ -268,6 +276,7 @@ class TechnicalAssetService:
         data_product_id: UUID,
         validation: NewTechnicalAssetEnvironmentConfigurationValidation,
     ) -> None:
+        self._ensure_technical_mapping_allowed(validation.technical_mapping)
         TechnicalAssetEnvironmentConfigurationService(self.db).prepare_create(
             validation.configuration,
             self._new_asset_context(
@@ -285,6 +294,16 @@ class TechnicalAssetService:
         TechnicalAssetEnvironmentConfigurationService(self.db).validate(
             self.get_technical_asset(data_product_id, id), update.environment_values
         )
+
+    @staticmethod
+    def _ensure_technical_mapping_allowed(
+        technical_mapping: TechnicalMapping | None,
+    ) -> None:
+        if (
+            technical_mapping == TechnicalMapping.Custom
+            and not settings.CUSTOM_TECHNICAL_MAPPING_ENABLED
+        ):
+            raise CUSTOM_TECHNICAL_MAPPING_DISABLED_ERROR
 
     def _new_asset_context(
         self,
