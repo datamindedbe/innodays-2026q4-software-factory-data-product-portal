@@ -732,6 +732,12 @@ type Invoker interface {
 	//
 	// POST /api/v2/data_products/{data_product_id}/output_ports/{id}/data_contract/upload
 	IngestOutputPortContractYaml(ctx context.Context, request *IngestOutputPortContractYamlReq, params IngestOutputPortContractYamlParams) (IngestOutputPortContractYamlRes, error)
+	// IsCustomTechnicalMappingEnabled invokes is_custom_technical_mapping_enabled operation.
+	//
+	// Is Custom Technical Mapping Enabled.
+	//
+	// GET /api/v2/configuration/platforms/custom_technical_mapping/enabled
+	IsCustomTechnicalMappingEnabled(ctx context.Context) (*CustomTechnicalMappingEnabledResponse, error)
 	// IsTimeBoundAccessEnabled invokes is_time_bound_access_enabled operation.
 	//
 	// Is Time Bound Access Enabled.
@@ -8604,6 +8610,49 @@ func (c *Client) sendIngestOutputPortContractYaml(ctx context.Context, request *
 	}()
 
 	result, err := decodeIngestOutputPortContractYamlResponse(resp)
+	if err != nil {
+		return res, errors.Wrap(err, "decode response")
+	}
+
+	return result, nil
+}
+
+// IsCustomTechnicalMappingEnabled invokes is_custom_technical_mapping_enabled operation.
+//
+// Is Custom Technical Mapping Enabled.
+//
+// GET /api/v2/configuration/platforms/custom_technical_mapping/enabled
+func (c *Client) IsCustomTechnicalMappingEnabled(ctx context.Context) (*CustomTechnicalMappingEnabledResponse, error) {
+	res, err := c.sendIsCustomTechnicalMappingEnabled(ctx)
+	return res, err
+}
+
+func (c *Client) sendIsCustomTechnicalMappingEnabled(ctx context.Context) (res *CustomTechnicalMappingEnabledResponse, err error) {
+
+	u := uri.Clone(c.requestURL(ctx))
+	var pathParts [1]string
+	pathParts[0] = "/api/v2/configuration/platforms/custom_technical_mapping/enabled"
+	uri.AddPathParts(u, pathParts[:]...)
+
+	r, err := ht.NewRequest(ctx, "GET", u)
+	if err != nil {
+		return res, errors.Wrap(err, "create request")
+	}
+
+	resp, err := c.cfg.Client.Do(r)
+	if err != nil {
+		return res, errors.Wrap(err, "do request")
+	}
+	body := resp.Body
+	defer func() {
+		// Drain the body to EOF before closing, so the underlying
+		// connection can be reused by the Transport regardless of the
+		// response status code. See https://github.com/ogen-go/ogen/issues/1670.
+		_, _ = io.Copy(io.Discard, body)
+		_ = body.Close()
+	}()
+
+	result, err := decodeIsCustomTechnicalMappingEnabledResponse(resp)
 	if err != nil {
 		return res, errors.Wrap(err, "decode response")
 	}

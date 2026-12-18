@@ -12,8 +12,10 @@ from app.configuration.platform_service_configurations.service import (
 )
 from app.configuration.platforms.platform_services.service import PlatformServiceService
 from app.configuration.platforms.schema_response import (
+    CustomTechnicalMappingEnabledResponse,
     GetAllPlatformsResponse,
 )
+from app.settings import settings
 
 from .platform_services.schema_response import GetPlatformServicesResponse
 from .service import PlatformService as PlatformsService
@@ -21,6 +23,16 @@ from .service import PlatformService as PlatformsService
 router = APIRouter(
     tags=["Configuration - Platforms"], prefix="/v2/configuration/platforms"
 )
+
+
+@router.get(
+    "/custom_technical_mapping/enabled",
+    response_model=CustomTechnicalMappingEnabledResponse,
+)
+def is_custom_technical_mapping_enabled():
+    return CustomTechnicalMappingEnabledResponse(
+        enabled=settings.CUSTOM_TECHNICAL_MAPPING_ENABLED
+    )
 
 
 @router.get(

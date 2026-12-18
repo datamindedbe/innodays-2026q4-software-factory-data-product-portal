@@ -6235,6 +6235,27 @@
         }
       }
     },
+    "/api/v2/configuration/platforms/custom_technical_mapping/enabled": {
+      "get": {
+        "tags": [
+          "Configuration - Platforms"
+        ],
+        "summary": "Is Custom Technical Mapping Enabled",
+        "operationId": "is_custom_technical_mapping_enabled",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomTechnicalMappingEnabledResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v2/configuration/platforms/{id}/services/{service_id}": {
       "get": {
         "tags": [
@@ -13057,6 +13078,19 @@
           "id"
         ],
         "title": "CreateTechnicalAssetResponse"
+      },
+      "CustomTechnicalMappingEnabledResponse": {
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "title": "Enabled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "enabled"
+        ],
+        "title": "CustomTechnicalMappingEnabledResponse"
       },
       "DataProduct": {
         "properties": {

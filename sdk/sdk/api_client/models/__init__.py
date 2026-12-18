@@ -95,6 +95,9 @@ from .create_technical_asset_request_environment_values_additional_property impo
     CreateTechnicalAssetRequestEnvironmentValuesAdditionalProperty,
 )
 from .create_technical_asset_response import CreateTechnicalAssetResponse
+from .custom_technical_mapping_enabled_response import (
+    CustomTechnicalMappingEnabledResponse,
+)
 from .data_product import DataProduct
 from .data_product_about_update import DataProductAboutUpdate
 from .data_product_create import DataProductCreate
@@ -556,6 +559,7 @@ __all__ = (
     "CreateTechnicalAssetRequestEnvironmentValues",
     "CreateTechnicalAssetRequestEnvironmentValuesAdditionalProperty",
     "CreateTechnicalAssetResponse",
+    "CustomTechnicalMappingEnabledResponse",
     "DatabricksConfig",
     "DatabricksEnvironmentPlatformConfiguration",
     "DatabricksEnvironmentPlatformConfigurationWorkspaceUrls",
