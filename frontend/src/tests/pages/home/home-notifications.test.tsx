@@ -10,6 +10,7 @@ import {
     requestNotification,
 } from '@/tests/mocks/userNotifications.ts';
 import { mockUserPendingActions, roleAssignmentRequest } from '@/tests/mocks/userPendingActions.ts';
+import { byTextContent } from '@/tests/pages/home/text-content.ts';
 import { renderWithProviders, screen, userEvent, waitFor } from '@/tests/test-utils.tsx';
 
 function renderBlock() {
@@ -23,11 +24,31 @@ describe('HomeNotifications', () => {
 
         renderBlock();
 
-        const requests = await screen.findByText('⏳ Waiting for your decision (1)');
-        const announcements = screen.getByText('📣 Announcements (1)');
+        const requests = await screen.findByText(byTextContent('⏳ Waiting for your decision (1)'));
+        const announcements = screen.getByText(byTextContent('📣 Announcements (1)'));
         expect(requests.compareDocumentPosition(announcements) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(screen.getByText(/requests the role role for Marketing Attribution/)).toBeInTheDocument();
+        expect(screen.getByText(byTextContent(/requests the role role for Marketing Attribution/))).toBeInTheDocument();
         expect(screen.getByRole('link', { name: /View all/ })).toHaveAttribute('href', '/studio?tab=pending-requests');
+    });
+
+    it('bolds every second letter of the section titles and announcement text', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([announcementNotification('a1', 'op-1', 'Spend figures')]);
+
+        const { container } = renderWithProviders(<HomeNotifications />, {
+            routerProps: { initialEntries: ['/'] },
+            currentUser: notifiedUser,
+        });
+
+        const title = await screen.findByText(byTextContent('Spend figures'));
+        expect(Array.from(title.querySelectorAll('strong')).map((el) => el.textContent)).toEqual([
+            'p',
+            'n',
+            'i',
+            'u',
+            'e',
+        ]);
+        expect(container.querySelectorAll('strong').length).toBeGreaterThan(5);
     });
 
     it('shows every item per section with its count', async () => {
@@ -41,9 +62,9 @@ describe('HomeNotifications', () => {
         renderBlock();
 
         expect(await screen.findAllByRole('button', { name: /Review/ })).toHaveLength(7);
-        expect(screen.getByText('⏳ Waiting for your decision (7)')).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('⏳ Waiting for your decision (7)'))).toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: 'Acknowledge' })).toHaveLength(7);
-        expect(screen.getByText('📣 Announcements (7)')).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('📣 Announcements (7)'))).toBeInTheDocument();
     });
 
     it('still shows announcements when requests fail to load', async () => {
@@ -52,7 +73,7 @@ describe('HomeNotifications', () => {
 
         renderBlock();
 
-        expect(await screen.findByText('Spend figures are being restated')).toBeInTheDocument();
+        expect(await screen.findByText(byTextContent('Spend figures are being restated'))).toBeInTheDocument();
     });
 
     it('shows announcements while requests are still loading', async () => {
@@ -66,7 +87,7 @@ describe('HomeNotifications', () => {
 
         renderBlock();
 
-        expect(await screen.findByText('Spend figures are being restated')).toBeInTheDocument();
+        expect(await screen.findByText(byTextContent('Spend figures are being restated'))).toBeInTheDocument();
     });
 
     it('orders announcements by urgency, then newest first', async () => {
@@ -80,12 +101,12 @@ describe('HomeNotifications', () => {
 
         renderBlock();
 
-        await screen.findByText('General news');
+        await screen.findByText(byTextContent('General news'));
         const titles = screen
-            .getAllByText(/General news|Old issue|Maintenance|New issue/)
+            .getAllByText(byTextContent(/General news|Old issue|Maintenance|New issue/))
             .map((element) => element.textContent);
         expect(titles).toEqual(['New issue', 'Old issue', 'Maintenance', 'General news']);
-        expect(screen.queryByText(/Waiting for your decision/)).not.toBeInTheDocument();
+        expect(screen.queryByText(byTextContent(/Waiting for your decision/))).not.toBeInTheDocument();
     });
 
     it('acknowledges an announcement through the notifications endpoint', async () => {
@@ -159,7 +180,7 @@ describe('HomeNotifications', () => {
             'href',
             'https://status.example.com/incident',
         );
-        expect(screen.getByText('Warning')).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('Warning'))).toBeInTheDocument();
         expect(screen.getByRole('link', { name: 'Output Port op-1' })).toHaveAttribute(
             'href',
             expect.stringMatching(/op-1.*\?tab=announcements$/),

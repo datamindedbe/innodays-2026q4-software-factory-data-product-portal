@@ -3,6 +3,7 @@ import { Button, Card, Col, Divider, Flex, Row, Space, Typography, theme } from 
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { AlternateBold } from '@/components/alternate-bold/alternate-bold.tsx';
 import { ANNOUNCEMENT_URGENCY } from '@/components/announcements/announcement-type.tsx';
 import { EmptyState, hasFailed } from '@/components/empty-state/empty-state.component.tsx';
 import { AnnouncementNotification } from '@/components/notifications/announcement-notification.tsx';
@@ -30,7 +31,7 @@ import { usePendingActionHandlers } from '@/utils/pending-request.helper.ts';
 
 const MAX_BODY_HEIGHT = 400;
 
-function Section({ title, extra, items }: { title: string; extra?: ReactNode; items: ReactNode[] }) {
+function Section({ title, extra, items }: { title: ReactNode; extra?: ReactNode; items: ReactNode[] }) {
     const { token } = theme.useToken();
     return (
         <Col xs={24} lg={12}>
@@ -129,7 +130,11 @@ export function HomeNotifications() {
                 <Row gutter={[24, 24]}>
                     {requestRows.length > 0 && (
                         <Section
-                            title={t('⏳ Waiting for your decision ({{count}})', { count: requestRows.length })}
+                            title={
+                                <AlternateBold
+                                    text={t('⏳ Waiting for your decision ({{count}})', { count: requestRows.length })}
+                                />
+                            }
                             extra={
                                 <Link
                                     to={{
@@ -137,7 +142,7 @@ export function HomeNotifications() {
                                         search: `?tab=${TabKeys.PendingRequests}`,
                                     }}
                                 >
-                                    {t('View all')} <ArrowRightOutlined />
+                                    <AlternateBold text={t('View all')} /> <ArrowRightOutlined />
                                 </Link>
                             }
                             items={requestRows.map((row) => (
@@ -149,9 +154,11 @@ export function HomeNotifications() {
                                     />
                                     <Flex vertical flex={1} style={{ minWidth: 0 }}>
                                         <Typography.Text ellipsis={{ tooltip: row.description }}>
-                                            {row.description}
+                                            <AlternateBold text={row.description} />
                                         </Typography.Text>
-                                        <Typography.Text type="secondary">{formatDate(row.date)}</Typography.Text>
+                                        <Typography.Text type="secondary">
+                                            <AlternateBold text={formatDate(row.date)} />
+                                        </Typography.Text>
                                     </Flex>
                                     <ReviewButton action={row.pendingAction} onReview={setReviewingAction} />
                                 </Flex>
@@ -160,7 +167,11 @@ export function HomeNotifications() {
                     )}
                     {announcements.length > 0 && (
                         <Section
-                            title={t('📣 Announcements ({{count}})', { count: announcements.length })}
+                            title={
+                                <AlternateBold
+                                    text={t('📣 Announcements ({{count}})', { count: announcements.length })}
+                                />
+                            }
                             extra={
                                 <Button
                                     type="link"
@@ -169,7 +180,7 @@ export function HomeNotifications() {
                                     disabled={isAcknowledging}
                                     onClick={acknowledgeAllAnnouncements}
                                 >
-                                    {t('Acknowledge all')}
+                                    <AlternateBold text={t('Acknowledge all')} />
                                 </Button>
                             }
                             items={announcements.map((notification) => (
@@ -180,6 +191,7 @@ export function HomeNotifications() {
                                     isAcknowledging={acknowledgingId === notification.id}
                                     disabled={isAcknowledging || isAcknowledgingAll}
                                     detailed
+                                    emphasized
                                 />
                             ))}
                         />

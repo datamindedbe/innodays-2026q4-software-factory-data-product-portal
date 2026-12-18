@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Home } from '@/pages/home/home.page.tsx';
 import { mockUserNotifications, notifiedUser } from '@/tests/mocks/userNotifications.ts';
 import { mockUserPendingActions } from '@/tests/mocks/userPendingActions.ts';
+import { byTextContent } from '@/tests/pages/home/text-content.ts';
 import { renderWithProviders, screen } from '@/tests/test-utils.tsx';
 
 describe('Home', () => {
@@ -12,12 +13,31 @@ describe('Home', () => {
 
         renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
 
-        expect(await screen.findByText('🤔 What would you like to do today?')).toBeInTheDocument();
-        expect(screen.getByText('🎯 Select your goal to get started')).toBeInTheDocument();
-        expect(screen.getByText('🔍 Discover Data Products')).toBeInTheDocument();
-        expect(screen.getByText('🛠️ Manage Products and Explorations')).toBeInTheDocument();
-        expect(screen.getByText('🗺️ Navigate Data Landscape')).toBeInTheDocument();
+        expect(await screen.findByText(byTextContent('🤔 What would you like to do today?'))).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('🎯 Select your goal to get started'))).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('🔍 Discover Data Products'))).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('🛠️ Manage Products and Explorations'))).toBeInTheDocument();
+        expect(screen.getByText(byTextContent('🗺️ Navigate Data Landscape'))).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Browse Marketplace/ })).toBeInTheDocument();
+    });
+
+    it('bolds every second letter of each word in the quick actions', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        const label = await screen.findByText(byTextContent('Browse Marketplace'));
+        expect(Array.from(label.querySelectorAll('strong')).map((el) => el.textContent)).toEqual([
+            'r',
+            'w',
+            'e',
+            'a',
+            'k',
+            't',
+            'l',
+            'c',
+        ]);
     });
 
     it('renders the page in Comic Sans', () => {

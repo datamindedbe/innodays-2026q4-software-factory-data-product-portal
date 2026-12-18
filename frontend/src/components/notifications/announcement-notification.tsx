@@ -2,6 +2,7 @@ import { CheckOutlined } from '@ant-design/icons';
 import { Button, Flex, Popover, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
+import { AlternateBold } from '@/components/alternate-bold/alternate-bold.tsx';
 import { AnnouncementTypeIcon, AnnouncementTypeLabel } from '@/components/announcements/announcement-type.tsx';
 import { TabKeys as DatasetTabKeys } from '@/pages/output-port/components/dataset-tabs/dataset-tabkeys.ts';
 import type { GetUserNotificationsResponseItem } from '@/store/api/services/generated/usersNotificationsApi.ts';
@@ -15,6 +16,7 @@ type Props = {
     isAcknowledging?: boolean;
     disabled?: boolean;
     detailed?: boolean;
+    emphasized?: boolean;
 };
 
 export function AnnouncementNotification({
@@ -23,6 +25,7 @@ export function AnnouncementNotification({
     isAcknowledging = false,
     disabled = false,
     detailed = false,
+    emphasized = false,
 }: Props) {
     const { t } = useTranslation();
     const { announcement, output_port, created_on } = notification.event;
@@ -33,6 +36,8 @@ export function AnnouncementNotification({
         output_port.data_product_id,
         DatasetTabKeys.Announcements,
     );
+
+    const format = (text: string) => (emphasized ? <AlternateBold text={text} /> : text);
 
     const details = (
         <Flex vertical gap="small" style={{ maxWidth: '40em' }}>
@@ -54,18 +59,18 @@ export function AnnouncementNotification({
                     <Flex align="center" gap="small">
                         <AnnouncementTypeIcon type={announcement.type} />
                         <Typography.Text ellipsis={{ tooltip: announcement.title }}>
-                            {announcement.title}
+                            {format(announcement.title)}
                         </Typography.Text>
                     </Flex>
                 </Link>
                 <Flex align="center" gap="small">
                     <Typography.Text type="secondary" ellipsis>
-                        {output_port.name} · {formatDateToNowFromISOString(created_on)}
+                        {format(`${output_port.name} · ${formatDateToNowFromISOString(created_on)}`)}
                     </Typography.Text>
                     {detailed && (
                         <Popover content={details} title={announcement.title} trigger="click" placement="bottomLeft">
                             <Button type="link" size="small" style={{ padding: 0, height: 'auto' }}>
-                                {t('Read more')}
+                                {format(t('Read more'))}
                             </Button>
                         </Popover>
                     )}
@@ -83,7 +88,7 @@ export function AnnouncementNotification({
                     onAcknowledge(notification.id);
                 }}
             >
-                {detailed && t('Acknowledge')}
+                {detailed && format(t('Acknowledge'))}
             </Button>
         </Flex>
     );
