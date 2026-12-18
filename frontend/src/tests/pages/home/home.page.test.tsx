@@ -38,3 +38,18 @@ describe('Home mascot', () => {
         expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
     });
 });
+
+describe('Home rainbow', () => {
+    it('uses rainbow colors on the quick actions and a rainbow gradient on the page', () => {
+        const quickActions = readFileSync('src/pages/home/components/quick-actions/quick-actions.module.scss', 'utf8');
+        for (const color of ['red', 'orange', 'yellow', 'green', 'blue', 'violet']) {
+            expect(quickActions).toContain(`$color-${color}-primary:`);
+        }
+        const tsx = readFileSync('src/pages/home/components/quick-actions/quick-actions.tsx', 'utf8');
+        expect(tsx).toContain("color: 'red'");
+        expect(tsx).toContain("color: 'yellow'");
+        expect(tsx).toContain("color: 'violet'");
+        const home = readFileSync('src/pages/home/home.module.scss', 'utf8');
+        expect(home).toMatch(/linear-gradient\([^;]*#ef4444[^;]*#8b5cf6/s);
+    });
+});

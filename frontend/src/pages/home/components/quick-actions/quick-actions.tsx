@@ -16,7 +16,7 @@ interface ActionCardData {
         label: string;
         route: string;
     };
-    color: 'blue' | 'green' | 'orange';
+    color: 'red' | 'yellow' | 'violet';
 }
 
 export function QuickActions() {
@@ -29,21 +29,21 @@ export function QuickActions() {
             title: t('🔍 Discover Data Products'),
             description: t('Find, understand, and access data.'),
             primaryAction: { label: t('Browse Marketplace'), route: ApplicationPaths.Marketplace },
-            color: 'blue',
+            color: 'red',
         },
         {
             icon: <FundViewOutlined />,
             title: t('🛠️ Manage Products and Explorations'),
             description: t('Monitor and maintain your Data Products and Explorations.'),
             primaryAction: { label: t('Go to Product Studio'), route: ApplicationPaths.Studio },
-            color: 'green',
+            color: 'yellow',
         },
         {
             icon: <EnvironmentOutlined />,
             title: t('🗺️ Navigate Data Landscape'),
             description: t('Visualise your data landscape.'),
             primaryAction: { label: t('Go to Explorer'), route: ApplicationPaths.Explorer },
-            color: 'orange',
+            color: 'violet',
         },
     ];
 
