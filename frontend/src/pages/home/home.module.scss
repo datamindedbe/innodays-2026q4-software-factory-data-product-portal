@@ -5,4 +5,15 @@
     padding-bottom: 0;
     padding-top: globals.$spacing-regular;
     font-family: globals.$font-family-comic;
+    border-top: 6px solid transparent;
+    border-image: linear-gradient(
+            90deg,
+            globals.$red-6,
+            globals.$orange-6,
+            globals.$yellow-6,
+            globals.$green-6,
+            globals.$blue-6,
+            globals.$purple-6
+        )
+        1;
 }

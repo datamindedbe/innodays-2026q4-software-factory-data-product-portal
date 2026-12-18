@@ -38,3 +38,25 @@ describe('Home mascot', () => {
         expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
     });
 });
+
+describe('Home rainbow', () => {
+    it('gives each quick action card its own color class', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        const labels = ['Browse Marketplace', 'Go to Product Studio', 'Go to Explorer'];
+        const colorClasses = labels.map((label) => {
+            const button = screen.getByRole('button', { name: new RegExp(label) });
+            const card = button.closest('.ant-card');
+            const colors = [...button.classList].filter(
+                (c) => !c.startsWith('ant-') && !c.startsWith('css-') && card?.classList.contains(c),
+            );
+            expect(colors).toHaveLength(1);
+            return colors[0];
+        });
+
+        expect(new Set(colorClasses).size).toBe(3);
+    });
+});

@@ -1,24 +1,29 @@
+@use "@/styles/globals";
+
 $color-grey: #6b7280;
+$color-yellow-text: #1f2937;
 
-$color-blue-background: linear-gradient(
-    135deg,
-    rgba(219, 234, 254, 0.8) 0%,
-    rgba(239, 246, 255, 0.4) 50%,
-    rgba(255, 255, 255, 0) 100%
-);
-$color-blue-border: rgba(147, 197, 253, 0.3);
-$color-blue-primary: #3b82f6;
-$color-blue-primary-hover: #2563eb;
+@mixin variant($name, $primary, $hover, $tint, $text: white) {
+    .icon.#{$name} {
+        background-color: $primary;
+        color: $text;
+    }
 
-$color-orange-background: linear-gradient(
-    135deg,
-    rgba(254, 243, 199, 0.8) 0%,
-    rgba(255, 251, 235, 0.4) 50%,
-    rgba(255, 255, 255, 0) 100%
-);
-$color-orange-border: rgba(253, 186, 116, 0.3);
-$color-orange-primary: #f59e0b;
-$color-orange-primary-hover: #d97706;
+    .card.#{$name} {
+        background: linear-gradient(135deg, $tint 0%, transparent 100%);
+        border-color: $primary;
+    }
+
+    .button.#{$name} {
+        background-color: $primary;
+        color: $text;
+
+        &:hover {
+            background-color: $hover !important;
+            color: $text !important;
+        }
+    }
+}
 
 .sub-text {
     color: $color-grey;
@@ -31,42 +36,14 @@ $color-orange-primary-hover: #d97706;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: white;
     font-size: 20px;
     margin-bottom: 20px;
-
-    &.blue {
-        background-color: $color-blue-primary;
-    }
-
-    &.green {
-        background-color: var(--ant-color-success);
-    }
-
-    &.orange {
-        background-color: $color-orange-primary;
-    }
 }
 
 .card {
     border-width: 1px;
     border-style: solid;
     height: 100%;
-
-    &.blue {
-        background: $color-blue-background;
-        border-color: $color-blue-border;
-    }
-
-    &.green {
-        background: linear-gradient(135deg, var(--ant-color-success-bg) 0%, transparent 100%);
-        border-color: var(--ant-color-success-border);
-    }
-
-    &.orange {
-        background: $color-orange-background;
-        border-color: $color-orange-border;
-    }
 }
 
 .card-body {
@@ -80,28 +57,8 @@ $color-orange-primary-hover: #d97706;
     height: 44px;
     display: flex;
     justify-content: space-between;
-
-    &.blue {
-        background-color: $color-blue-primary;
-
-        &:hover {
-            background-color: $color-blue-primary-hover !important;
-        }
-    }
-
-    &.green {
-        background-color: var(--ant-color-success);
-
-        &:hover {
-            background-color: var(--ant-color-success-hover) !important;
-        }
-    }
-
-    &.orange {
-        background-color: $color-orange-primary;
-
-        &:hover {
-            background-color: $color-orange-primary-hover !important;
-        }
-    }
 }
+
+@include variant(red, globals.$red-7, globals.$red-8, globals.$red-1);
+@include variant(yellow, globals.$yellow-6, globals.$yellow-7, globals.$yellow-1, $color-yellow-text);
+@include variant(violet, globals.$purple-7, globals.$purple-8, globals.$purple-1);
