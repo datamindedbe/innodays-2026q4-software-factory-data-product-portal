@@ -6,7 +6,10 @@ import { datamindedThemeConfig } from '@/theme/antd-theme.ts';
 
 function App() {
     return (
-        <ConfigProvider theme={datamindedThemeConfig}>
+        <ConfigProvider
+            theme={datamindedThemeConfig}
+            getPopupContainer={() => document.getElementById('root') ?? document.body}
+        >
             <FeedbackBridge />
             <BreadcrumbProvider>
                 <AppRoutes />
