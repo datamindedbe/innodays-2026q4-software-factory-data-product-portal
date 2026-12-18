@@ -18,17 +18,17 @@ describe('Home', () => {
         expect(css).toContain('--ant-font-family:var(--home-font-family)');
     });
 
-    it('renders playful emojis in the quick actions texts but not in the buttons', async () => {
+    it('renders plain texts without emojis in the quick actions', async () => {
         mockUserPendingActions([]);
         mockUserNotifications([]);
 
         renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
 
-        expect(await screen.findByText('🤔 What would you like to do today?')).toBeInTheDocument();
-        expect(screen.getByText('🎯 Select your goal to get started')).toBeInTheDocument();
-        expect(screen.getByText('🔍 Discover Data Products')).toBeInTheDocument();
-        expect(screen.getByText('🛠️ Manage Products and Explorations')).toBeInTheDocument();
-        expect(screen.getByText('🗺️ Navigate Data Landscape')).toBeInTheDocument();
+        expect(await screen.findByText('What would you like to do today?')).toBeInTheDocument();
+        expect(screen.getByText('Select your goal to get started')).toBeInTheDocument();
+        expect(screen.getByText('Discover Data Products')).toBeInTheDocument();
+        expect(screen.getByText('Manage Products and Explorations')).toBeInTheDocument();
+        expect(screen.getByText('Navigate Data Landscape')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Browse Marketplace/ })).toBeInTheDocument();
     });
 });
