@@ -1,0 +1,69 @@
+name: Warm the caches
+# A PR's first CI run can only restore caches saved on its own branch or on main, and the
+# Tests workflow runs on PRs only. So main saves here what the Tests jobs restore, under
+# the same keys; on a hit there's nothing to do. The backend's virtualenv is saved on main
+# by the Alembic test.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warm-caches
+  cancel-in-progress: true
+
+jobs:
+  node-modules:
+    name: Save node_modules
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: frontend/package.json
+      # The key must stay the same as the Tests workflow's.
+      - name: Restore node_modules
+        id: node-modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: frontend/node_modules
+          key: node-modules-${{ runner.os }}-${{ hashFiles('frontend/package.json', 'frontend/package-lock.json', 'frontend/patches/**') }}
+      - name: Install Task
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
+        run: task setup:frontend
+
+  sdk-venv:
+    name: Save the SDK's virtualenv
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup Python
+        id: python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: 'sdk/.python-version'
+      # The key must stay the same as the Tests workflow's.
+      - name: Restore the SDK's virtualenv
+        id: venv
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sdk/.venv
+          key: sdk-venv-${{ runner.os }}-${{ steps.python.outputs.python-version }}-${{ hashFiles('sdk/.python-version', 'sdk/pyproject.toml', 'sdk/poetry.lock') }}
+      - name: Install Poetry
+        if: steps.venv.outputs.cache-hit != 'true'
+        uses: ./.github/actions/install-poetry
+      - name: Install Task
+        if: steps.venv.outputs.cache-hit != 'true'
+        uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
+      - name: Install dependencies
+        if: steps.venv.outputs.cache-hit != 'true'
+        run: task setup:sdk
