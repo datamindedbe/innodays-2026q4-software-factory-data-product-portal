@@ -5,19 +5,6 @@ import { mockUserPendingActions } from '@/tests/mocks/userPendingActions.ts';
 import { renderWithProviders, screen } from '@/tests/test-utils.tsx';
 
 describe('Home', () => {
-    it('renders Ant Design components with the home font family', async () => {
-        mockUserPendingActions([]);
-        mockUserNotifications([]);
-
-        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
-
-        await screen.findAllByRole('button');
-        const css = Array.from(document.querySelectorAll('style'))
-            .map((style) => style.textContent)
-            .join('');
-        expect(css).toContain('--ant-font-family:var(--home-font-family)');
-    });
-
     it('renders plain texts without emojis in the quick actions', async () => {
         mockUserPendingActions([]);
         mockUserNotifications([]);

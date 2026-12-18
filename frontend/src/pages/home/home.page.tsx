@@ -1,4 +1,4 @@
-import { Col, ConfigProvider, Row } from 'antd';
+import { Col, Row } from 'antd';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useBreadcrumbs } from '@/components/layout/navbar/breadcrumbs/breadcrumb.context.tsx';
@@ -18,14 +18,12 @@ export function Home() {
 
     return (
         <div className={styles.container}>
-            <ConfigProvider theme={{ token: { fontFamily: 'var(--home-font-family)' } }}>
-                <HomeNotifications />
-                <Row gutter={[48, 48]}>
-                    <Col span={24}>
-                        <QuickActions />
-                    </Col>
-                </Row>
-            </ConfigProvider>
+            <HomeNotifications />
+            <Row gutter={[48, 48]}>
+                <Col span={24}>
+                    <QuickActions />
+                </Col>
+            </Row>
         </div>
     );
 }

@@ -1,10 +1,7 @@
 @use "@/styles/globals";
 
 .container {
-    --home-font-family: #{globals.$font-family-comic-sans};
-
     padding: globals.$container-padding-large;
     padding-bottom: 0;
     padding-top: globals.$spacing-regular;
-    font-family: var(--home-font-family);
 }
