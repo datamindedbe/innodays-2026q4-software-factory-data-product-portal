@@ -6,7 +6,10 @@ import { HomeNotifications } from '@/pages/home/components/home-notifications/ho
 import { Mascot } from '@/pages/home/components/mascot/mascot.tsx';
 import { QuickActions } from '@/pages/home/components/quick-actions/quick-actions.tsx';
 import { selectCurrentUser } from '@/store/api/services/auth-slice.ts';
+import { pickHomeBackground } from '@/theme/home-background.ts';
 import styles from './home.module.scss';
+
+const homeBackground = pickHomeBackground();
 
 export function Home() {
     const currentUser = useSelector(selectCurrentUser);
@@ -18,7 +21,7 @@ export function Home() {
     if (!currentUser) return null;
 
     return (
-        <div className={styles.container}>
+        <div className={styles.container} style={{ backgroundColor: homeBackground }}>
             <HomeNotifications />
             <Mascot />
             <Row gutter={[48, 48]}>
