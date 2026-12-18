@@ -37,4 +37,12 @@ describe('Home mascot', () => {
 
         expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
     });
+    it('renders the paperclip companion', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByLabelText('Paperclip companion bouncing around')).toBeInTheDocument();
+    });
 });
