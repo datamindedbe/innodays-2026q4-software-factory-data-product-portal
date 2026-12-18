@@ -1,3 +1,4 @@
+// The tabs of a technical asset's page.
 export enum TabKeys {
     OutputPorts = 'outputPorts',
     Technologies = 'technologies',
