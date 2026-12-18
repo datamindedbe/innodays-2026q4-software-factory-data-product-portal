@@ -6,3 +6,18 @@
     padding-top: globals.$spacing-regular;
     font-family: globals.$font-family-comic;
 }
+
+.cloud {
+    border-radius: 80px 50px 90px 50px / 50px 70px 50px 60px;
+    overflow: hidden;
+    padding-inline: globals.$spacing-regular;
+
+    :global(.ant-card-head) {
+        border-radius: 0;
+        padding-inline: 24px;
+    }
+
+    :global(.ant-card-body) {
+        padding-inline: 24px;
+    }
+}

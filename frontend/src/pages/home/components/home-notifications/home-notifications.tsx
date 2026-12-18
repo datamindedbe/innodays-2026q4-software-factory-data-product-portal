@@ -14,6 +14,7 @@ import { acceptRequest, rejectRequest } from '@/components/pending-access-reques
 import { ReviewButton } from '@/components/pending-access-requests-modal/review-button.tsx';
 import { ReviewRequestModal } from '@/components/pending-access-requests-modal/review-request-modal.tsx';
 import { UserAvatar } from '@/components/user-avatar/user-avatar.component.tsx';
+import styles from '@/pages/home/home.module.scss';
 import { transformToTableRow } from '@/pages/product-studio/components/requests/request-utils.ts';
 import { TabKeys } from '@/pages/product-studio/product-studio-tabkeys.ts';
 import { AnnouncementType } from '@/store/api/services/generated/dataProductsOutputPortsApi.ts';
@@ -36,6 +37,8 @@ function Section({ title, extra, items }: { title: string; extra?: ReactNode; it
         <Col xs={24} lg={12}>
             <Card
                 size="small"
+                className={styles.cloud}
+                data-testid="notification-cloud"
                 title={title}
                 extra={extra}
                 style={{ borderColor: token.colorPrimaryBorder, height: '100%' }}

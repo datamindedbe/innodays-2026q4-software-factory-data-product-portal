@@ -30,6 +30,16 @@ describe('HomeNotifications', () => {
         expect(screen.getByRole('link', { name: /View all/ })).toHaveAttribute('href', '/studio?tab=pending-requests');
     });
 
+    it('renders each section as a cloud', async () => {
+        mockUserPendingActions([roleAssignmentRequest('r1', 'Marketing Attribution')]);
+        mockUserNotifications([announcementNotification('a1', 'op-1', 'Spend figures are being restated')]);
+
+        renderBlock();
+
+        await screen.findByText('⏳ Waiting for your decision (1)');
+        expect(screen.getAllByTestId('notification-cloud')).toHaveLength(2);
+    });
+
     it('shows every item per section with its count', async () => {
         mockUserPendingActions(
             Array.from({ length: 7 }, (_, i) => roleAssignmentRequest(`r${i}`, `Data Product ${i}`)),
