@@ -39,3 +39,14 @@ describe('Home', () => {
         expect(screen.getByText('Reward: eternal gratitude and a virtual high five')).toBeInTheDocument();
     });
 });
+
+describe('Home mascot', () => {
+    it('renders the mascot', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByLabelText('Dataminded mascot jumping around')).toBeInTheDocument();
+    });
+});

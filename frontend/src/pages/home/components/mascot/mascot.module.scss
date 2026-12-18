@@ -1,0 +1,45 @@
+@keyframes hop {
+    0%,
+    100% {
+        translate: 0 0;
+    }
+    50% {
+        translate: 0 -4rem;
+    }
+}
+
+@keyframes wander {
+    0% {
+        left: 5%;
+    }
+    25% {
+        left: 70%;
+    }
+    50% {
+        left: 35%;
+    }
+    75% {
+        left: 85%;
+    }
+    100% {
+        left: 5%;
+    }
+}
+
+.mascot {
+    pointer-events: none;
+    position: fixed;
+    bottom: 1rem;
+    left: 5%;
+    z-index: 1;
+
+    @media (prefers-reduced-motion: no-preference) {
+        animation: wander 20s ease-in-out infinite;
+    }
+}
+
+.hopper {
+    @media (prefers-reduced-motion: no-preference) {
+        animation: hop 0.8s ease-in-out infinite;
+    }
+}
