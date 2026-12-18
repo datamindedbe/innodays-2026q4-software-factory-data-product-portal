@@ -30,12 +30,11 @@
 
     50% {
         opacity: 0.5;
-        transform: scale(1.25);
+        transform: scale(1.15);
     }
 }
 
 .animatedIcon {
-    display: inline-block;
     animation: logo-pulse 1.8s ease-in-out infinite;
 
     @media (prefers-reduced-motion: reduce) {
