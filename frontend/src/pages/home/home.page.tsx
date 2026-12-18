@@ -5,6 +5,7 @@ import { useBreadcrumbs } from '@/components/layout/navbar/breadcrumbs/breadcrum
 import { HomeNotifications } from '@/pages/home/components/home-notifications/home-notifications.tsx';
 import { Mascot } from '@/pages/home/components/mascot/mascot.tsx';
 import { QuickActions } from '@/pages/home/components/quick-actions/quick-actions.tsx';
+import { WantedPoster } from '@/pages/home/components/wanted-poster/wanted-poster.tsx';
 import { selectCurrentUser } from '@/store/api/services/auth-slice.ts';
 import styles from './home.module.scss';
 
@@ -24,6 +25,9 @@ export function Home() {
             <Row gutter={[48, 48]}>
                 <Col span={24}>
                     <QuickActions />
+                </Col>
+                <Col span={24}>
+                    <WantedPoster />
                 </Col>
             </Row>
         </div>

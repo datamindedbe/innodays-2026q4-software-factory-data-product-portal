@@ -26,6 +26,18 @@ describe('Home', () => {
         const scss = readFileSync('src/pages/home/home.module.scss', 'utf8');
         expect(scss).toMatch(/font-family: globals\.\$font-family-comic;/);
     });
+
+    it('renders the wanted poster', async () => {
+        mockUserPendingActions([]);
+        mockUserNotifications([]);
+
+        renderWithProviders(<Home />, { routerProps: { initialEntries: ['/'] }, currentUser: notifiedUser });
+
+        expect(await screen.findByText('WANTED')).toBeInTheDocument();
+        expect(screen.getByText('Raghid Bsat')).toBeInTheDocument();
+        expect(screen.getByText('Wanted for excellent data products')).toBeInTheDocument();
+        expect(screen.getByText('Reward: eternal gratitude and a virtual high five')).toBeInTheDocument();
+    });
 });
 
 describe('Home mascot', () => {
