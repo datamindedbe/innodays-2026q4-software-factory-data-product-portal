@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Home } from '@/pages/home/home.page.tsx';
 import { mockUserNotifications, notifiedUser } from '@/tests/mocks/userNotifications.ts';
@@ -17,6 +18,13 @@ describe('Home', () => {
         expect(screen.getByText('🛠️ Manage Products and Explorations')).toBeInTheDocument();
         expect(screen.getByText('🗺️ Navigate Data Landscape')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: /Browse Marketplace/ })).toBeInTheDocument();
+    });
+
+    it('renders the page in Comic Sans', () => {
+        const variables = readFileSync('src/styles/_variables.scss', 'utf8');
+        expect(variables).toContain('$font-family-comic: "Comic Sans MS", "Comic Sans", "Comic Neue", cursive;');
+        const scss = readFileSync('src/pages/home/home.module.scss', 'utf8');
+        expect(scss).toMatch(/font-family: globals\.\$font-family-comic;/);
     });
 });
 
