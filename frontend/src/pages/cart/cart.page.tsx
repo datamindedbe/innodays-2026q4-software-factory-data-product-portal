@@ -12,6 +12,7 @@ import { CustomSvgIconLoader } from '@/components/icons/custom-svg-icon-loader/c
 import { useBreadcrumbs } from '@/components/layout/navbar/breadcrumbs/breadcrumb.context.tsx';
 import { PosthogEvents } from '@/constants/posthog.constants.ts';
 import { CartOverview } from '@/pages/cart/components/cart-overview.component.tsx';
+import { CountdownBanner } from '@/pages/cart/components/countdown-banner.component.tsx';
 import { ExistingDataProductForm } from '@/pages/cart/components/existing-data-product-form.tsx';
 import { ExistingExplorationForm } from '@/pages/cart/components/existing-exploration-form.tsx';
 import { NewDataProductForm } from '@/pages/cart/components/new-data-product-form.tsx';
@@ -147,6 +148,7 @@ function ExplorationsCart() {
         <Row gutter={16}>
             <Col span={16}>
                 <Flex vertical gap="medium">
+                    <CountdownBanner />
                     <CardSelection
                         value={dataProductTypeChoice}
                         onChange={setDataProductTypeChoice}
