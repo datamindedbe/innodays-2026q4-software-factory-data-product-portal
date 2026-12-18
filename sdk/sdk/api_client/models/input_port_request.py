@@ -48,6 +48,7 @@ class InputPortRequest:
         revoked_by (None | Unset | User):
         access_mode (AccessMode | None | Unset):
         request_type (Literal['InputPort'] | Unset):  Default: 'InputPort'.
+        approvers (list[User] | Unset):
     """
 
     id: UUID
@@ -67,6 +68,7 @@ class InputPortRequest:
     revoked_by: None | Unset | User = UNSET
     access_mode: AccessMode | None | Unset = UNSET
     request_type: Literal["InputPort"] | Unset = "InputPort"
+    approvers: list[User] | Unset = UNSET
     additional_properties: dict[str, Any] = _attrs_field(init=False, factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -149,6 +151,13 @@ class InputPortRequest:
 
         request_type = self.request_type
 
+        approvers: list[dict[str, Any]] | Unset = UNSET
+        if not isinstance(self.approvers, Unset):
+            approvers = []
+            for approvers_item_data in self.approvers:
+                approvers_item = approvers_item_data.to_dict()
+                approvers.append(approvers_item)
+
         field_dict: dict[str, Any] = {}
         field_dict.update(self.additional_properties)
         field_dict.update(
@@ -180,6 +189,8 @@ class InputPortRequest:
             field_dict["access_mode"] = access_mode
         if request_type is not UNSET:
             field_dict["request_type"] = request_type
+        if approvers is not UNSET:
+            field_dict["approvers"] = approvers
 
         return field_dict
 
@@ -332,6 +343,15 @@ class InputPortRequest:
                 f"request_type must match const 'InputPort', got '{request_type}'"
             )
 
+        _approvers = d.pop("approvers", UNSET)
+        approvers: list[User] | Unset = UNSET
+        if _approvers is not UNSET:
+            approvers = []
+            for approvers_item_data in _approvers:
+                approvers_item = User.from_dict(approvers_item_data)
+
+                approvers.append(approvers_item)
+
         input_port_request = cls(
             id=id,
             justification=justification,
@@ -350,6 +370,7 @@ class InputPortRequest:
             revoked_by=revoked_by,
             access_mode=access_mode,
             request_type=request_type,
+            approvers=approvers,
         )
 
         input_port_request.additional_properties = d

@@ -1,4 +1,5 @@
 import type { User } from '@/store/api/services/generated/authorizationRoleAssignmentsApi.ts';
+import { createDataProductIdPath, createOutputPortPath } from '@/types/navigation.ts';
 import type { Request } from '@/types/request-types/request-types.tsx';
 import {
     RequestType_DataProductRoleAssignment,
@@ -18,6 +19,8 @@ export interface TableRow {
     decision: DecisionStatus | InputPortRequestDecision;
     decisionNote: string | null;
     revokedAt: string | null;
+    approvers: User[];
+    path: string;
 }
 
 export function getRequestDescription(action: Request): string {
@@ -37,10 +40,28 @@ export function getRequestDescription(action: Request): string {
     }
 }
 
+export function getRequestPath(action: Request): string {
+    switch (action.request_type) {
+        case RequestType_InputPort:
+            return createOutputPortPath(
+                action.input_port.output_port.data_product_id,
+                action.input_port.output_port_id,
+            );
+        case RequestType_TechnicalAssetOutputPort:
+            return createOutputPortPath(action.output_port.data_product_id, action.output_port_id);
+        case RequestType_DataProductRoleAssignment:
+            return createDataProductIdPath(action.data_product.id);
+        default:
+            throw new Error('Unknown request type');
+    }
+}
+
 export function transformToTableRow(action: Request): TableRow {
     const baseRow = {
         key: action.id,
         pendingAction: action,
+        approvers: action.approvers ?? [],
+        path: getRequestPath(action),
     };
 
     switch (action.request_type) {

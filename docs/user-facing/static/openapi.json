@@ -13251,6 +13251,14 @@
             "const": "DataProductRoleAssignment",
             "title": "Request Type",
             "default": "DataProductRoleAssignment"
+          },
+          "approvers": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "Approvers",
+            "default": []
           }
         },
         "type": "object",
@@ -17068,6 +17076,14 @@
           },
           "input_port": {
             "$ref": "#/components/schemas/UserInputPort"
+          },
+          "approvers": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "Approvers",
+            "default": []
           }
         },
         "type": "object",
@@ -20364,6 +20380,14 @@
             "const": "TechnicalAssetOutputPort",
             "title": "Request Type",
             "default": "TechnicalAssetOutputPort"
+          },
+          "approvers": {
+            "items": {
+              "$ref": "#/components/schemas/User"
+            },
+            "type": "array",
+            "title": "Approvers",
+            "default": []
           }
         },
         "type": "object",

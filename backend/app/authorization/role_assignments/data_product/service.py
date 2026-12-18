@@ -34,6 +34,7 @@ from app.identities.type import IdentityType
 from app.shared.model import naive_utc_now
 from app.users.model import User as UserModel
 from app.users.model import ensure_user_active
+from app.users.schema import User
 from app.users.schema_response import (
     DataProductRoleAssignmentRequest,
 )
@@ -258,10 +259,20 @@ class RoleAssignmentService:
                 )
             )
         actions = self.db.scalars(query).unique().all()
-        return [
+        requests = [
             DataProductRoleAssignmentRequest.model_validate(action)
             for action in actions
         ]
+        for request, action in zip(requests, actions, strict=False):
+            if action.decision == DecisionStatus.PENDING:
+                request.approvers = [
+                    User.model_validate(u)
+                    for u in self.users_with_authz_action(
+                        action.data_product_id,
+                        Action.DATA_PRODUCT__APPROVE_USER_REQUEST,
+                    )
+                ]
+        return requests
 
     def get_pending_data_product_role_assignments(
         self, user: UserModel
