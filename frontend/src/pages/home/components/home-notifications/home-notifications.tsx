@@ -1,6 +1,6 @@
 import { ArrowRightOutlined, WarningOutlined } from '@ant-design/icons';
 import { Button, Card, Col, Divider, Flex, Row, Space, Typography, theme } from 'antd';
-import { type ReactNode, useMemo, useState } from 'react';
+import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ANNOUNCEMENT_URGENCY } from '@/components/announcements/announcement-type.tsx';
@@ -35,31 +35,36 @@ function Section({ title, extra, items }: { title: string; extra?: ReactNode; it
     const { token } = theme.useToken();
     return (
         <Col xs={24} lg={12}>
-            <Card
-                size="small"
+            <div
                 className={styles.cloud}
                 data-testid="notification-cloud"
-                title={title}
-                extra={extra}
-                style={{ borderColor: token.colorPrimaryBorder, height: '100%' }}
-                styles={{
-                    header: {
-                        backgroundColor: token.colorPrimaryBg,
-                        borderColor: token.colorPrimaryBorder,
-                        color: token.colorPrimaryText,
-                    },
-                    body: { maxHeight: MAX_BODY_HEIGHT, overflowY: 'auto' },
-                }}
+                style={
+                    {
+                        '--cloud-bg': token.colorBgContainer,
+                        '--cloud-border': token.colorPrimaryBorder,
+                    } as CSSProperties
+                }
             >
-                <Space
-                    orientation="vertical"
-                    separator={<Divider size="small" />}
-                    style={{ width: '100%' }}
-                    styles={{ item: { width: '100%' } }}
+                <Card
+                    size="small"
+                    title={title}
+                    extra={extra}
+                    variant="borderless"
+                    styles={{
+                        header: { backgroundColor: token.colorPrimaryBg, color: token.colorPrimaryText },
+                        body: { maxHeight: MAX_BODY_HEIGHT, overflowY: 'auto' },
+                    }}
                 >
-                    {items}
-                </Space>
-            </Card>
+                    <Space
+                        orientation="vertical"
+                        separator={<Divider size="small" />}
+                        style={{ width: '100%' }}
+                        styles={{ item: { width: '100%' } }}
+                    >
+                        {items}
+                    </Space>
+                </Card>
+            </div>
         </Col>
     );
 }

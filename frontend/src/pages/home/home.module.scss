@@ -7,17 +7,44 @@
     font-family: globals.$font-family-comic;
 }
 
-.cloud {
-    border-radius: 80px 50px 90px 50px / 50px 70px 50px 60px;
-    overflow: hidden;
-    padding-inline: globals.$spacing-regular;
+$bump: 1.25rem;
+$bump-row: radial-gradient(circle at 50% 100%, var(--cloud-bg) 69%, transparent 70%) 0 0 / calc(#{$bump} * 3) $bump
+    repeat-x;
 
-    :global(.ant-card-head) {
-        border-radius: 0;
-        padding-inline: 24px;
+.cloud {
+    position: relative;
+    height: 100%;
+    padding-block: $bump;
+    filter: drop-shadow(1px 0 0 var(--cloud-border)) drop-shadow(-1px 0 0 var(--cloud-border))
+        drop-shadow(0 1px 0 var(--cloud-border)) drop-shadow(0 -1px 0 var(--cloud-border));
+
+    &::before,
+    &::after {
+        content: "";
+        position: absolute;
+        inset-inline: globals.$spacing-regular;
+        height: $bump;
+        background: $bump-row;
     }
 
+    &::before {
+        top: 0;
+    }
+
+    &::after {
+        bottom: 0;
+        transform: scaleY(-1);
+    }
+
+    :global(.ant-card) {
+        height: 100%;
+        overflow: hidden;
+        border-radius: 2.5rem;
+        background: var(--cloud-bg);
+    }
+
+    :global(.ant-card-head),
     :global(.ant-card-body) {
-        padding-inline: 24px;
+        padding-inline: globals.$spacing-regular * 2;
     }
 }
