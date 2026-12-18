@@ -2,10 +2,9 @@ import i18n from 'i18next';
 import I18NextHttpBackend from 'i18next-http-backend';
 import { initReactI18next } from 'react-i18next';
 
-const languageEn = 'en';
-const languageEnOverride = 'en-override';
+import { ENGLISH_OVERRIDE, getStoredLanguage, Language, toI18nLanguage } from '@/utils/language.helper';
 
-const supportedLanguages = [languageEn, languageEnOverride]; // Add more languages here
+const supportedLanguages = [...Object.values(Language), ENGLISH_OVERRIDE];
 
 const isDevMode = import.meta.env.MODE === 'development'; // If on dev and debug mode it will give us more insight on the translation
 
@@ -16,8 +15,8 @@ i18n
     // init i18next
     // for all options read: https://www.i18next.com/overview/configuration-options
     .init({
-        lng: languageEnOverride,
-        fallbackLng: languageEn,
+        lng: toI18nLanguage(getStoredLanguage()),
+        fallbackLng: Language.English,
         supportedLngs: supportedLanguages,
         debug: isDevMode,
         nsSeparator: false,
