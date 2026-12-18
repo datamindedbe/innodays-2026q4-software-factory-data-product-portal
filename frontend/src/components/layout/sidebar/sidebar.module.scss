@@ -29,13 +29,14 @@
     }
 
     50% {
-        opacity: 0.85;
-        transform: scale(1.06);
+        opacity: 0.5;
+        transform: scale(1.25);
     }
 }
 
 .animatedIcon {
-    animation: logo-pulse 4s ease-in-out infinite;
+    display: inline-block;
+    animation: logo-pulse 1.8s ease-in-out infinite;
 
     @media (prefers-reduced-motion: reduce) {
         animation: none;
