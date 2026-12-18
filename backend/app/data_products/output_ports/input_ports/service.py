@@ -27,6 +27,7 @@ from app.core.authz import Action, Authorization
 from app.core.logging.posthog_analytics import (
     PosthogAnalyticsClient,
 )
+from app.data_products.output_ports.approvers import get_output_port_approvers
 from app.data_products.output_ports.input_ports.schema_response import (
     OutputPortInputPort,
 )
@@ -45,6 +46,7 @@ from app.settings import settings
 from app.shared.model import utc_today
 from app.users.model import User as UserModel
 from app.users.notifications.service import NotificationService
+from app.users.schema import User
 from app.users.schema_response import (
     InputPortRequest,
 )
@@ -438,7 +440,24 @@ class InputPortService:
                 .all()
             )
 
-            return self._redact(requests)
+            return self._with_approvers(self._redact(requests), requests)
+
+    def _with_approvers(
+        self,
+        items: list[InputPortRequest],
+        requests: Sequence[InputPortRequestModel],
+    ) -> list[InputPortRequest]:
+        for item, request in zip(items, requests, strict=False):
+            if request.decision == InputPortRequestDecision.PENDING:
+                item.approvers = [
+                    User.model_validate(u)
+                    for u in get_output_port_approvers(
+                        self.db,
+                        request.input_port.output_port,
+                        Action.OUTPUT_PORT__APPROVE_DATAPRODUCT_ACCESS_REQUEST,
+                    )
+                ]
+        return items
 
     def _redact(
         self, requests: Iterable[InputPortRequestModel]
