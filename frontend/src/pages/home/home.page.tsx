@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { useBreadcrumbs } from '@/components/layout/navbar/breadcrumbs/breadcrumb.context.tsx';
 import { HomeNotifications } from '@/pages/home/components/home-notifications/home-notifications.tsx';
+import { Mascot } from '@/pages/home/components/mascot/mascot.tsx';
 import { QuickActions } from '@/pages/home/components/quick-actions/quick-actions.tsx';
 import { selectCurrentUser } from '@/store/api/services/auth-slice.ts';
 import styles from './home.module.scss';
@@ -19,6 +20,7 @@ export function Home() {
     return (
         <div className={styles.container}>
             <HomeNotifications />
+            <Mascot />
             <Row gutter={[48, 48]}>
                 <Col span={24}>
                     <QuickActions />
