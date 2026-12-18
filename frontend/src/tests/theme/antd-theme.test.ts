@@ -22,11 +22,21 @@ describe('datamindedThemeConfig', () => {
         expect([mapToken.green1, mapToken.green2, mapToken.green3]).toEqual(['#E5FAEA', '#CFF2D9', '#B6E7C4']);
     });
 
-    it('uses the same red for the sidebar and its menu popups', () => {
+    it('uses the same bright green for the sidebar and its menu popups', () => {
         const { Layout, Menu } = datamindedThemeConfig.components ?? {};
 
-        expect(Layout?.siderBg).toBe('#E01E1E');
-        expect(Menu?.darkItemBg).toBe('#E01E1E');
-        expect(Menu?.darkPopupBg).toBe('#E01E1E');
+        expect(Layout?.siderBg).toBe('#00C853');
+        expect(Menu?.darkItemBg).toBe('#00C853');
+        expect(Menu?.darkPopupBg).toBe('#00C853');
+    });
+
+    it('uses dark menu text and icons that stay readable on the green sidebar', () => {
+        const { Menu } = datamindedThemeConfig.components ?? {};
+
+        expect(Menu?.darkItemColor).toBe('#000');
+        expect(Menu?.darkItemHoverColor).toBe('#000');
+        expect(Menu?.darkItemSelectedColor).toBe('#000');
+        expect(Menu?.darkItemSelectedBg).toBe('rgba(0, 0, 0, 0.15)');
+        expect(Menu?.darkItemHoverBg).toBe('rgba(0, 0, 0, 0.08)');
     });
 });
